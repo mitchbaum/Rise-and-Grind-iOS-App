@@ -171,12 +171,19 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                     // workout not in history
                     barbuttonitems.append(saveHistoryButton)
                     self.navigationItem.leftBarButtonItems = barbuttonitems
-                    startTimer(interval: 5.0 * 60.0) // 5 minutes
+                    checkForHelperAlerts()
                 }
             }
         }
         
         return barbuttonitems
+    }
+    
+    func checkForHelperAlerts() {
+        let helperAlertsEnabled = UserDefaults.standard.object(forKey: "helperAlerts") as? String ?? "On"
+        if helperAlertsEnabled == "On" {
+            startTimer(interval: 5.0 * 60.0) // 5 minutes
+        }
     }
     
     func sortExercises() {
@@ -407,6 +414,8 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
     }
     
     @objc func saveWorkoutReminderAlert() {
+        let helperAlertsEnabled = UserDefaults.standard.object(forKey: "helperAlerts") as? Bool ?? true
+        if !helperAlertsEnabled { return }
         let alert = UIAlertController(title: "You Grinding?", message: "Add this workout to your recents?", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Skip", style: .cancel, handler: nil ))
         alert.addAction(UIAlertAction(title: "Add", style: .default, handler: { _ in

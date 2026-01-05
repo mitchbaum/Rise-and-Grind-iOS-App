@@ -16,6 +16,7 @@ import JGProgressHUD
 @objc protocol SettingsControllerDelegate {
     func fetchExercises()
     func refreshTheme()
+    func checkForHelperAlerts()
     @objc func handleSignOut()
 }
 struct ExpirationTimer {
@@ -37,7 +38,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
     
     var currThemeColor: UIColor?
     var currAppearanceMode: String = "Light"
-    var currExpirationMs: Int?
+    var currExpirationMs: Int = 7 * 24 * 60 * 60 * 1000 * 2
     override func viewDidLoad() {
         super.viewDidLoad()
     
@@ -159,9 +160,11 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
             
         }
         UserDefaults.standard.setValue(currExpirationMs, forKey: "expirationMs")
+        let helperAlerts = helperAlertsControl.selectedSegmentIndex == 0 ? "On" : "Off"
+        UserDefaults.standard.setValue(helperAlerts, forKey: "helperAlerts")
         db.collection("Users").document(uid).updateData(["sort" : sort])
         db.collection("Users").document(uid).updateData(["exerciseDurationMs" : currExpirationMs])
-        dismiss(animated: true, completion: {self.delegate?.fetchExercises(); self.delegate?.refreshTheme()})
+        dismiss(animated: true, completion: {self.delegate?.fetchExercises(); self.delegate?.refreshTheme();  self.delegate?.checkForHelperAlerts()})
     }
     
     func previewTheme(color: UIColor) {
@@ -173,7 +176,11 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         showHiddenControl.selectedSegmentTintColor = color
         metricSegmentedControl.selectedSegmentTintColor = color
         sortSegmentedControl.selectedSegmentTintColor = color
+        helperAlertsControl.selectedSegmentTintColor = color
         appearanceThemeControl.selectedSegmentTintColor = color
+        expiresTextField.addLine(position: .bottom, color: color, width: 0.5)
+        downIcon.tintColor = color
+
     }
     
     func previewAppearanceTheme(mode: String) {
@@ -189,6 +196,10 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         metricSegmentedControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
         sortMessageLabel.textColor = textColor
         sortSegmentedControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
+        expiresLabel.textColor = textColor
+        expiresTextField.textColor = textColor
+        helperAlertsLabel.textColor = textColor
+        helperAlertsControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
         showHiddenLabel.textColor = textColor
         showHiddenControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
         themeLabel.textColor = textColor
@@ -350,7 +361,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         textField.textColor = .white
         textField.setLeftPaddingPoints(5)
         textField.setRightPaddingPoints(5)
-        textField.addLine(position: .bottom, color: Utilities.loadTheme(), width: 0.5)
+       
         textField.tintColor = UIColor.clear
         // enable autolayout, without this constraints wont load properly
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -367,6 +378,30 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         imageView.tintColor = Utilities.loadTheme()
         return imageView
         
+    }()
+    
+    let helperAlertsLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Suggestion Alerts:"
+        label.textColor = Utilities.loadAppearanceTheme(property: "text")
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    let helperAlertsControl: UISegmentedControl = {
+        let helperAlerts = UserDefaults.standard.object(forKey: "helperAlerts") as? String ?? "On"
+        let types = ["On","Off"]
+        let sc = UISegmentedControl(items: types)
+        // default as first item
+        sc.selectedSegmentIndex = helperAlerts == "On" ? 0 : 1
+        sc.overrideUserInterfaceStyle = .light
+        sc.translatesAutoresizingMaskIntoConstraints = false
+        // changes text color to black for selected button text
+        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
+        // changes text color to black for non selected button text
+        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
+
+        return sc
     }()
     
     let themeLabel: UILabel = {
@@ -459,6 +494,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
             break
         }
     }
+
         
     
     
@@ -509,16 +545,24 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         expiresTextField.heightAnchor.constraint(equalToConstant: 40).isActive = true
         expiresTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
         
-        
         view.addSubview(downIcon)
         downIcon.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -16).isActive = true
         downIcon.centerYAnchor.constraint(equalTo: expiresTextField.centerYAnchor).isActive = true
         downIcon.heightAnchor.constraint(equalToConstant: 15).isActive = true
         downIcon.widthAnchor.constraint(equalToConstant: 15).isActive = true
         
+        view.addSubview(helperAlertsLabel)
+        helperAlertsLabel.topAnchor.constraint(equalTo:  expiresTextField.bottomAnchor, constant: 16).isActive = true
+        helperAlertsLabel.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
+        
+        view.addSubview(helperAlertsControl)
+        helperAlertsControl.topAnchor.constraint(equalTo: helperAlertsLabel.bottomAnchor, constant: 16).isActive = true
+        helperAlertsControl.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
+        helperAlertsControl.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -16).isActive = true
+        
         
         view.addSubview(themeLabel)
-        themeLabel.topAnchor.constraint(equalTo:  expiresTextField.bottomAnchor, constant: 16).isActive = true
+        themeLabel.topAnchor.constraint(equalTo:  helperAlertsControl.bottomAnchor, constant: 16).isActive = true
         themeLabel.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
         
         view.addSubview(themeControl)
