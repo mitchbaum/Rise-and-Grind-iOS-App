@@ -317,14 +317,14 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         linkedExercisesController.items = Array(linkedCategories.dropFirst())
         linkedExercisesController.originCategory = originCategory
         linkedExercisesController.exerciseName = nameTextField.text ?? ""
-        linkedExercisesController.navigationItem.title = "Linked Categories"
+        linkedExercisesController.navigationItem.title = "Linked Workouts"
         linkedExercisesController.delegate = self
         linkedCategoriesChanged = true
         // Configure sheet presentation
         if let sheet = navController.sheetPresentationController {
             sheet.detents = [.medium(), .large()] // Set to medium (half height) and large (full screen)
-            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
-            sheet.preferredCornerRadius = 16     // Optional: add corner radius
+            sheet.prefersGrabberVisible = true    // Show grabber at the top of the modal
+            sheet.preferredCornerRadius = 16      // Optional: add corner radius
         }
         
         self.present(navController, animated: true, completion: nil)

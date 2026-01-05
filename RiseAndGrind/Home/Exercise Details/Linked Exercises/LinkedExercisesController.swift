@@ -186,7 +186,7 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
         header.addSubview(linkButton)
         linkButton.centerYAnchor.constraint(equalTo: header.centerYAnchor).isActive = true
         linkButton.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
-        linkButton.heightAnchor.constraint(equalToConstant: 30).isActive = true
+        linkButton.heightAnchor.constraint(equalToConstant: 40).isActive = true
         linkButton.widthAnchor.constraint(equalToConstant: 60).isActive = true
         
         tableView.tableHeaderView = header

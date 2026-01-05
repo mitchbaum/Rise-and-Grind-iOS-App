@@ -46,7 +46,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         tableView.separatorColor =  Utilities.loadAppearanceTheme(property: "secondary")
         tableView.tableFooterView = UIView()
         
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Add", style: .plain, target: self, action: #selector(handleAdd))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Create", style: .plain, target: self, action: #selector(handleAdd))
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(handleCancel))
         
         categoryCollectionReference = Firestore.firestore().collection("Category")
@@ -211,21 +211,16 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     let addButton: UIButton = {
         let button = UIButton()
         let color = Utilities.loadTheme()
-        let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme")
-        //button.backgroundColor = UIColor.red
-//        button.layer.borderWidth = 2
-//        button.layer.borderColor = color.cgColor
-//        button.layer.cornerRadius = 10
-        button.setImage(UIImage(systemName: "plus.app.fill"), for: .normal)
-        button.tintColor = color
-        //button.setTitleColor(color, for: .normal)
-       // button.backgroundColor = color
-//        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 32.0)
+        let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
+        button.backgroundColor = color
+        let symbolConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
+        let image = UIImage(systemName: "plus", withConfiguration: symbolConfig)
+        button.setImage(image, for: .normal)
+        button.tintColor = appearanceTheme == "Light" ? .white : Utilities.loadAppearanceTheme(property: "primary")
+        button.layer.cornerRadius = 8
+        button.layer.borderColor = color.cgColor
+        button.layer.borderWidth = 1
         button.addTarget(nil, action: #selector(handleButtonPressed(sender:)), for: .touchUpInside)
-        button.imageView?.contentMode = .scaleAspectFit
-        button.contentVerticalAlignment = .fill
-        button.contentHorizontalAlignment = .fill
-        // enable autolayout
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
@@ -234,7 +229,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     
     func setupUI() {
         
-        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: 242))
+        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: 222))
         header.backgroundColor = Utilities.loadAppearanceTheme(property: "primary")
 
         let headerTextField = UITextField(frame: header.bounds)
@@ -250,31 +245,31 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         
         
         header.addSubview(nameTextField)
-        nameTextField.topAnchor.constraint(equalTo: headerTextField.topAnchor, constant: 16).isActive = true
-        nameTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 16).isActive = true
-        nameTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -16).isActive = true
+        nameTextField.topAnchor.constraint(equalTo: headerTextField.topAnchor, constant: 12).isActive = true
+        nameTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
+        nameTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
         nameTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
         //nameTextField.widthAnchor.constraint(equalToConstant: 120).isActive = true
         
         // add and position deductible textfield element to the right of the nameLabel
         header.addSubview(categorySelectorTextField)
-        categorySelectorTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 16).isActive = true
-        categorySelectorTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -16).isActive = true
+        categorySelectorTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
+        categorySelectorTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
         categorySelectorTextField.topAnchor.constraint(equalTo: nameTextField.bottomAnchor).isActive = true
         categorySelectorTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
         
         // add and position deductible textfield element to the right of the nameLabel
         header.addSubview(notesTextField)
-        notesTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 16).isActive = true
-        notesTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -16).isActive = true
+        notesTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
+        notesTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
         notesTextField.topAnchor.constraint(equalTo: categorySelectorTextField.bottomAnchor).isActive = true
         notesTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
         
         header.addSubview(addButton)
-        addButton.topAnchor.constraint(equalTo: notesTextField.bottomAnchor, constant: 16).isActive = true
+        addButton.topAnchor.constraint(equalTo: notesTextField.bottomAnchor, constant: 12).isActive = true
         addButton.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
-        addButton.heightAnchor.constraint(equalToConstant: 45).isActive = true
-        addButton.widthAnchor.constraint(equalToConstant: 45).isActive = true
+        addButton.heightAnchor.constraint(equalToConstant: 35).isActive = true
+        addButton.widthAnchor.constraint(equalToConstant: 35).isActive = true
         
         
         tableView.tableHeaderView = header
