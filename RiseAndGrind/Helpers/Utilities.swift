@@ -290,5 +290,16 @@ class Utilities {
         return color
     }
     
+    static func isExpired(timestamp: String, durationMs: Int64) -> Bool {
+        guard let timestampSeconds = Double(timestamp) else {
+            return true // treat invalid timestamp as expired
+        }
+
+        let timestampMs = Int64(timestampSeconds * 1000)
+        let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+
+        return nowMs >= timestampMs + durationMs
+    }
+    
     
 }

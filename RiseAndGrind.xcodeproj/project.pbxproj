@@ -18,6 +18,7 @@
 		74E343DD2EF4E5300026389D /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 74E343DC2EF4E5300026389D /* FirebaseStorage */; };
 		74E343E02EF4E6830026389D /* JGProgressHUD in Frameworks */ = {isa = PBXBuildFile; productRef = 74E343DF2EF4E6830026389D /* JGProgressHUD */; };
 		74E343E32EF4E6CF0026389D /* IQKeyboardManagerSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 74E343E22EF4E6CF0026389D /* IQKeyboardManagerSwift */; };
+		74E3443C2F0B4A560026389D /* Settings+UIPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E3443B2F0B4A510026389D /* Settings+UIPickerView.swift */; };
 		74EFAAA12D3AE86A00987799 /* ReorderCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74EFAAA02D3AE86A00987799 /* ReorderCell.swift */; };
 		8010F8002783BEB600929CD6 /* NewExerciseController+UIPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8010F7FF2783BEB600929CD6 /* NewExerciseController+UIPickerView.swift */; };
 		8010F8062783CBC700929CD6 /* CatModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8010F8052783CBC700929CD6 /* CatModel.swift */; };
@@ -84,6 +85,7 @@
 		35B3F88DB0150470CEDD4A92 /* Pods-RiseAndGrindTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RiseAndGrindTests.release.xcconfig"; path = "Target Support Files/Pods-RiseAndGrindTests/Pods-RiseAndGrindTests.release.xcconfig"; sourceTree = "<group>"; };
 		44C7BCCF4CCC0B098B891182 /* Pods-RiseAndGrind.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RiseAndGrind.release.xcconfig"; path = "Target Support Files/Pods-RiseAndGrind/Pods-RiseAndGrind.release.xcconfig"; sourceTree = "<group>"; };
 		74953C9B2C33591100C51AB1 /* SetModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetModel.swift; sourceTree = "<group>"; };
+		74E3443B2F0B4A510026389D /* Settings+UIPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Settings+UIPickerView.swift"; sourceTree = "<group>"; };
 		74EFAAA02D3AE86A00987799 /* ReorderCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderCell.swift; sourceTree = "<group>"; };
 		7FDBBDEFD6DD7EBF37D3EDBB /* Pods-RiseAndGrind-RiseAndGrindUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RiseAndGrind-RiseAndGrindUITests.debug.xcconfig"; path = "Target Support Files/Pods-RiseAndGrind-RiseAndGrindUITests/Pods-RiseAndGrind-RiseAndGrindUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		8010F7FF2783BEB600929CD6 /* NewExerciseController+UIPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NewExerciseController+UIPickerView.swift"; sourceTree = "<group>"; };
@@ -367,6 +369,7 @@
 		8045FF29270BE3DC00DD3393 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				74E3443B2F0B4A510026389D /* Settings+UIPickerView.swift */,
 				8045FF2A270BE3F900DD3393 /* SettingsController.swift */,
 			);
 			path = Settings;
@@ -627,6 +630,7 @@
 				8045FF1D270A7F0000DD3393 /* HomeController+UITableView.swift in Sources */,
 				8045FF20270BC75300DD3393 /* ExerciseCell.swift in Sources */,
 				74EFAAA12D3AE86A00987799 /* ReorderCell.swift in Sources */,
+				74E3443C2F0B4A560026389D /* Settings+UIPickerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

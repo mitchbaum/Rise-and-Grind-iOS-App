@@ -18,15 +18,26 @@ import JGProgressHUD
     func refreshTheme()
     @objc func handleSignOut()
 }
+struct ExpirationTimer {
+    var label: String
+    var durationMs: Int
+}
 
-
-class SettingsController: UIViewController {
+class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDataSource {
     var delegate: SettingsControllerDelegate?
     
     let db = Firestore.firestore()
     
+    let expiresDurations: [ExpirationTimer] = [
+        ExpirationTimer(label: "1 Week", durationMs: 7 * 24 * 60 * 60 * 1000),
+        ExpirationTimer(label: "2 Weeks", durationMs: 7 * 24 * 60 * 60 * 1000 * 2),
+        ExpirationTimer(label: "3 Weeks", durationMs: 7 * 24 * 60 * 60 * 1000 * 3),
+        ExpirationTimer(label: "4 Weeks", durationMs: 7 * 24 * 60 * 60 * 1000 * 4)
+    ]
+    
     var currThemeColor: UIColor?
     var currAppearanceMode: String = "Light"
+    var currExpirationMs: Int?
     override func viewDidLoad() {
         super.viewDidLoad()
     
@@ -44,6 +55,10 @@ class SettingsController: UIViewController {
         previewAppearanceTheme(mode: appearanceTheme)
         appearanceThemeControl.addTarget(self, action: #selector(appearanceThemeControlValueChanged(_:)), for: .valueChanged)
         
+        let expirationMs = UserDefaults.standard.object(forKey: "expirationMs") as? Int ?? 7 * 24 * 60 * 60 * 1000 * 2
+        currExpirationMs = expirationMs
+        expiresTextField.text = expiresDurations.first(where: { $0.durationMs == expirationMs })?.label
+        
         let tripleTapRecognizer = UITapGestureRecognizer(target: self, action: #selector(handleMultiTap))
         tripleTapRecognizer.numberOfTapsRequired = 3
         messageLabel.isUserInteractionEnabled = true
@@ -58,6 +73,10 @@ class SettingsController: UIViewController {
         navigationItem.rightBarButtonItems = [save]
         fetchSortValue()
         setupUI()
+        
+        expiresTextField.inputView = expiresPicker
+        expiresPicker.delegate = self
+        expiresPicker.dataSource = self
 
     }
     
@@ -139,7 +158,9 @@ class SettingsController: UIViewController {
             appDelegate.updateGlobalNavigationBarAppearance(color: appearanceTheme == "Dark" ? UIColor.black : colorTheme)
             
         }
+        UserDefaults.standard.setValue(currExpirationMs, forKey: "expirationMs")
         db.collection("Users").document(uid).updateData(["sort" : sort])
+        db.collection("Users").document(uid).updateData(["exerciseDurationMs" : currExpirationMs])
         dismiss(animated: true, completion: {self.delegate?.fetchExercises(); self.delegate?.refreshTheme()})
     }
     
@@ -227,7 +248,7 @@ class SettingsController: UIViewController {
 
     let messageLabel: UILabel = {
         let label = UILabel()
-        label.text = "Display Weight As:"
+        label.text = "Weight Metric:"
         label.textColor = Utilities.loadAppearanceTheme(property: "text")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -252,7 +273,7 @@ class SettingsController: UIViewController {
     
     let sortMessageLabel: UILabel = {
         let label = UILabel()
-        label.text = "Order Exercises By:"
+        label.text = "Order Exercises:"
         label.textColor = Utilities.loadAppearanceTheme(property: "text")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -306,6 +327,46 @@ class SettingsController: UIViewController {
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
 
         return sc
+    }()
+    
+    let expiresLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Exercise Expiration Timer:"
+        label.textColor = Utilities.loadAppearanceTheme(property: "text")
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    let expiresPicker: UIPickerView = {
+        let pickerView = UIPickerView()
+        return pickerView
+    }()
+    
+    
+    var expiresTextField: UITextField = {
+        let textField = UITextField()
+        textField.attributedPlaceholder = NSAttributedString(string: "Select duration...",
+                                     attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
+        textField.textColor = .white
+        textField.setLeftPaddingPoints(5)
+        textField.setRightPaddingPoints(5)
+        textField.addLine(position: .bottom, color: Utilities.loadTheme(), width: 0.5)
+        textField.tintColor = UIColor.clear
+        // enable autolayout, without this constraints wont load properly
+        textField.translatesAutoresizingMaskIntoConstraints = false
+        return textField
+    }()
+    
+    var downIcon: UIImageView = {
+        let imageView = UIImageView(image: #imageLiteral(resourceName: "down-arrow-icon"))
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        // alters the squashed look to make the image appear normal in the view, fixes aspect ratio
+        imageView.contentMode = .scaleAspectFit
+        imageView.clipsToBounds = true
+        imageView.image = imageView.image?.withRenderingMode(.alwaysTemplate)
+        imageView.tintColor = Utilities.loadTheme()
+        return imageView
+        
     }()
     
     let themeLabel: UILabel = {
@@ -438,8 +499,26 @@ class SettingsController: UIViewController {
         showHiddenControl.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
         showHiddenControl.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -16).isActive = true
         
+        view.addSubview(expiresLabel)
+        expiresLabel.topAnchor.constraint(equalTo:  showHiddenControl.bottomAnchor, constant: 16).isActive = true
+        expiresLabel.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
+        
+        view.addSubview(expiresTextField)
+        expiresTextField.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -16).isActive = true
+        expiresTextField.topAnchor.constraint(equalTo: expiresLabel.bottomAnchor, constant: 8).isActive = true
+        expiresTextField.heightAnchor.constraint(equalToConstant: 40).isActive = true
+        expiresTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
+        
+        
+        view.addSubview(downIcon)
+        downIcon.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -16).isActive = true
+        downIcon.centerYAnchor.constraint(equalTo: expiresTextField.centerYAnchor).isActive = true
+        downIcon.heightAnchor.constraint(equalToConstant: 15).isActive = true
+        downIcon.widthAnchor.constraint(equalToConstant: 15).isActive = true
+        
+        
         view.addSubview(themeLabel)
-        themeLabel.topAnchor.constraint(equalTo:  showHiddenControl.bottomAnchor, constant: 16).isActive = true
+        themeLabel.topAnchor.constraint(equalTo:  expiresTextField.bottomAnchor, constant: 16).isActive = true
         themeLabel.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 16).isActive = true
         
         view.addSubview(themeControl)
