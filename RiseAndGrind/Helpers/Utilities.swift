@@ -8,6 +8,27 @@
 import Foundation
 import UIKit
 import SwiftUI
+
+extension NewExerciseController: UITextViewDelegate {
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        Utilities.textViewDidBeginEditing(textView)
+    }
+    
+    func textViewDidEndEditing(_ textView: UITextView) {
+        Utilities.textViewDidEndEditing(textView)
+    }
+}
+
+extension WorkoutController: UITextViewDelegate {
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        Utilities.textViewDidBeginEditing(textView)
+    }
+    
+    func textViewDidEndEditing(_ textView: UITextView) {
+        Utilities.textViewDidEndEditing(textView)
+    }
+}
+
 extension View {
     @ViewBuilder
     func `if`<Content: View>(_ condition: Bool, transform: (Self) -> Content) -> some View {
@@ -301,5 +322,18 @@ class Utilities {
         return nowMs >= timestampMs + durationMs
     }
     
+    static func textViewDidBeginEditing(_ textView: UITextView) {
+        if textView.textColor == .lightGray {
+            textView.text = ""
+            textView.textColor = Utilities.loadAppearanceTheme(property: "text")
+        }
+    }
+    
+    static func textViewDidEndEditing(_ textView: UITextView) {
+        if textView.text.isEmpty {
+            textView.text = "Note"
+            textView.textColor = .lightGray
+        }
+    }
     
 }

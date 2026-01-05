@@ -68,7 +68,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         
 //        categorySelectorTextField.text = originCategory
         categoryCollectionReference = Firestore.firestore().collection("Category")
-        
+        notesTextView.delegate = self
         initialize()
     }
     
@@ -133,7 +133,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     @objc private func handleSave() {
         print("saving exercise")
         let name = nameTextField.text!
-        let note = notesTextField.text!
+        let note = notesTextView.text!
         weight = []
         reps = []
         let timestamp = NSDate().timeIntervalSince1970
@@ -195,7 +195,13 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
                 setCount = reps?.count ?? 0
                 repsList = reps!
                 weightList = weight!
-                self.notesTextField.text = note
+                if let note = note, !note.isEmpty {
+                    self.notesTextView.text = note
+                    self.notesTextView.textColor = Utilities.loadAppearanceTheme(property: "text")
+                } else {
+                    self.notesTextView.text = "Note"
+                    self.notesTextView.textColor = .lightGray
+                }
             }
 
             if setCount > 0 {
@@ -254,7 +260,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         hud.show(in: view, animated: true)
         
         let name = nameTextField.text!
-        let note = notesTextField.text!
+        let note = notesTextView.text!
         guard let uid = Auth.auth().currentUser?.uid else { return }
         let ref = db.collection("Users").document(uid).collection("Category").document(originCategory).collection("Exercises").document(name).collection("Archive").document()
         let id = ref.documentID
@@ -376,19 +382,21 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     }()
 
     // create text field for notes entry
-    let notesTextField: UITextField = {
-        let textField = UITextField()
-        let color = Utilities.loadTheme()
-        textField.attributedPlaceholder = NSAttributedString(string: "Add a note...",
-                                     attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
-        textField.textColor = Utilities.loadAppearanceTheme(property: "text")
-        textField.setLeftPaddingPoints(5)
-        textField.setRightPaddingPoints(5)
-        textField.addLine(position: .bottom, color: color, width: 0.5)
-        textField.tintColor = color
+    let notesTextView: UITextView = {
+        let textView = UITextView()
+        textView.text = "Note"
+        textView.textColor = .lightGray
+        textView.backgroundColor = Utilities.loadAppearanceTheme(property: "primary")
+        textView.tintColor = Utilities.loadTheme()
+        textView.font = UIFont.systemFont(ofSize: 17)
+        textView.layer.borderWidth = 0.5;
+        textView.layer.borderColor = Utilities.loadTheme().cgColor
+        textView.textContainerInset = UIEdgeInsets(top: 8, left: 5, bottom: 8, right: 5)
+        textView.layer.cornerRadius = 8;
+        textView.isScrollEnabled = true
         // enable autolayout, without this constraints wont load properly
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
+        textView.translatesAutoresizingMaskIntoConstraints = false
+        return textView
     }()
     
     let addButton: UIButton = {
@@ -494,7 +502,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     
     func setupUI() {
         
-        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: 290))
+        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: 324))
         header.backgroundColor = Utilities.loadAppearanceTheme(property: "primary")
 
         let headerTextField = UITextField(frame: header.bounds)
@@ -524,11 +532,11 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         
         header.addSubview(linkedCategoriesStackView)
         linkedCategoriesStackView.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
-        linkedCategoriesStackView.topAnchor.constraint(equalTo: nameTextField.bottomAnchor, constant: 8).isActive = true
+        linkedCategoriesStackView.topAnchor.constraint(equalTo: nameTextField.bottomAnchor, constant: 16).isActive = true
         linkedCategoriesStackView.heightAnchor.constraint(equalToConstant: 30).isActive = true
         
         header.addSubview(linkButton)
-        linkButton.topAnchor.constraint(equalTo: nameTextField.bottomAnchor, constant: 8).isActive = true
+        linkButton.topAnchor.constraint(equalTo: nameTextField.bottomAnchor, constant: 16).isActive = true
         linkButton.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
         linkButton.heightAnchor.constraint(equalToConstant: 30).isActive = true
         linkButton.widthAnchor.constraint(equalToConstant: 30).isActive = true
@@ -536,14 +544,14 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     
         
         // add and position deductible textfield element to the right of the nameLabel
-        header.addSubview(notesTextField)
-        notesTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
-        notesTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
-        notesTextField.topAnchor.constraint(equalTo: linkedCategoriesStackView.bottomAnchor).isActive = true
-        notesTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
+        header.addSubview(notesTextView)
+        notesTextView.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
+        notesTextView.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
+        notesTextView.topAnchor.constraint(equalTo: linkedCategoriesStackView.bottomAnchor, constant: 16).isActive = true
+        notesTextView.heightAnchor.constraint(equalToConstant: 60).isActive = true
         
         header.addSubview(archiveThisButton)
-        archiveThisButton.topAnchor.constraint(equalTo: notesTextField.bottomAnchor, constant: 16).isActive = true
+        archiveThisButton.topAnchor.constraint(equalTo: notesTextView.bottomAnchor, constant: 16).isActive = true
         archiveThisButton.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
         archiveThisButton.heightAnchor.constraint(equalToConstant: 30).isActive = true
         archiveThisButton.widthAnchor.constraint(equalToConstant: 155).isActive = true
@@ -555,7 +563,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         addButton.widthAnchor.constraint(equalToConstant: 32).isActive = true
         
         header.addSubview(openArchiveButton)
-        openArchiveButton.topAnchor.constraint(equalTo: notesTextField.bottomAnchor, constant: 16).isActive = true
+        openArchiveButton.topAnchor.constraint(equalTo: notesTextView.bottomAnchor, constant: 16).isActive = true
         openArchiveButton.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
         openArchiveButton.heightAnchor.constraint(equalToConstant: 30).isActive = true
         openArchiveButton.widthAnchor.constraint(equalToConstant: 155).isActive = true

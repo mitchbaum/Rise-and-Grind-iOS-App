@@ -56,6 +56,8 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         categoryPicker.delegate = self
         categoryPicker.dataSource = self
         
+        notesTextView.delegate = self
+        
         setupUI()
     }
     
@@ -65,7 +67,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         print("adding new exercise")
         let name = nameTextField.text!
         let category = categorySelectorTextField.text!
-        let note = notesTextField.text!
+        let note = notesTextView.text!
         if name.contains("/") {
             return showError(title: "Unable to Save", message: "/ is a reserved character. Try using \\ instead.")
         } else if name == "" {
@@ -194,18 +196,21 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     }()
     
     // create text field for notes entry
-    let notesTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Note",
-                                     attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
-        textField.textColor = Utilities.loadAppearanceTheme(property: "text")
-        textField.tintColor = Utilities.loadTheme()
-        textField.setLeftPaddingPoints(5)
-        textField.setRightPaddingPoints(5)
-        textField.addLine(position: .bottom, color: Utilities.loadTheme(), width: 0.5)
+    let notesTextView: UITextView = {
+        let textView = UITextView()
+        textView.text = "Note"
+        textView.textColor = .lightGray
+        textView.backgroundColor = Utilities.loadAppearanceTheme(property: "primary")
+        textView.tintColor = Utilities.loadTheme()
+        textView.font = UIFont.systemFont(ofSize: 17)
+        textView.layer.borderWidth = 0.5;
+        textView.layer.borderColor = Utilities.loadTheme().cgColor
+        textView.textContainerInset = UIEdgeInsets(top: 8, left: 5, bottom: 8, right: 5)
+        textView.layer.cornerRadius = 8;
+        textView.isScrollEnabled = true
         // enable autolayout, without this constraints wont load properly
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
+        textView.translatesAutoresizingMaskIntoConstraints = false
+        return textView
     }()
     
     let addButton: UIButton = {
@@ -229,7 +234,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     
     func setupUI() {
         
-        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: 222))
+        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: 248))
         header.backgroundColor = Utilities.loadAppearanceTheme(property: "primary")
 
         let headerTextField = UITextField(frame: header.bounds)
@@ -259,14 +264,14 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         categorySelectorTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
         
         // add and position deductible textfield element to the right of the nameLabel
-        header.addSubview(notesTextField)
-        notesTextField.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
-        notesTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
-        notesTextField.topAnchor.constraint(equalTo: categorySelectorTextField.bottomAnchor).isActive = true
-        notesTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
+        header.addSubview(notesTextView)
+        notesTextView.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 12).isActive = true
+        notesTextView.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
+        notesTextView.topAnchor.constraint(equalTo: categorySelectorTextField.bottomAnchor, constant: 16).isActive = true
+        notesTextView.heightAnchor.constraint(equalToConstant: 60).isActive = true
         
         header.addSubview(addButton)
-        addButton.topAnchor.constraint(equalTo: notesTextField.bottomAnchor, constant: 12).isActive = true
+        addButton.topAnchor.constraint(equalTo: notesTextView.bottomAnchor, constant: 12).isActive = true
         addButton.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
         addButton.heightAnchor.constraint(equalToConstant: 35).isActive = true
         addButton.widthAnchor.constraint(equalToConstant: 35).isActive = true
