@@ -18,8 +18,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
     let userDefaults = UserDefaults.standard
     let db = Firestore.firestore()
     
-    var categories = [String]()
-    var cats = [Cat]()
+    var categories = [Cat]()
     var catCollectionReference: CollectionReference!
     var exerciseCollectionRef: CollectionReference!
     
@@ -50,7 +49,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         // Do any additional setup after loading the view.
         
         // creates title of files
-        navigationItem.title = "My Workouts"
+        navigationItem.title = "Today's Grind"
         
         tableView.register(ExerciseCell.self, forCellReuseIdentifier: ExerciseCell.identifier)
         tableView.backgroundColor = Utilities.loadAppearanceTheme(property: "secondary")
@@ -137,11 +136,12 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
     }
     
     func restorePrevCategorySelection() {
+        print("restorePrevCategorySelection")
         if let prevCat = UserDefaults.standard.string(forKey: "selectedCategory") {
-            let row = categories.firstIndex(of: prevCat) ?? 0
+            let row = categories.firstIndex(where: {$0.name == prevCat}) ?? 0
             workoutCategoryPicker.selectRow(row, inComponent: 0, animated: false)
             activeSegment = row
-            workoutCategorySelectorTextField.text = categories[row]
+            workoutCategorySelectorTextField.text = categories[row].name
        }
     }
     
@@ -220,11 +220,12 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
               
                 for document in snapshot.documents {
                     let data = document.data()
+                    let id = data["id"] as? String ?? ""
                     let name = data["name"] as? String ?? ""
-                    self.categories.append(name)
+                    let location = data["location"] as? Int ?? -1
+                    self.categories.append(Cat(id: id, name: name, location: location))
                 }
-            
-                userDefaults.setValue(self.categories, forKey: "myKey")
+                self.categories.sort(by: {$0.location ?? -1 < $1.location ?? -1})
     
               } catch {
                   debugPrint("Error fetching categories: \(error)")
@@ -243,17 +244,17 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if categories.count == 0 { return }
         if activeSegment >= 0 && activeSegment >= categories.count { activeSegment = 0 }
-        workoutCategorySelectorTextField.text = categories[activeSegment]
-        UserDefaults.standard.setValue(categories[activeSegment], forKey: "selectedCategory")
+        workoutCategorySelectorTextField.text = categories[activeSegment].name
+        UserDefaults.standard.setValue(categories[activeSegment].name, forKey: "selectedCategory")
         let showHidden = userDefaults.object(forKey: "showHidden") as? Bool ?? true
-        self.exerciseCollectionRef = db.collection("Users").document(uid).collection("Category").document(categories[activeSegment]).collection("Exercises")
+        self.exerciseCollectionRef = db.collection("Users").document(uid).collection("Category").document(categories[activeSegment].name ?? "").collection("Exercises")
             if showHidden {
                 self.exerciseCollectionRef.getDocuments { (snapshot, error) in
                     if let err = error {
                         debugPrint("Error fetching exercises: \(err)")
                     } else {
                         guard let snap = snapshot else { return }
-                        self.processSnapshot(snapshot: snap, uid: uid, category: self.categories[self.activeSegment], linkedExercise: nil)
+                        self.processSnapshot(snapshot: snap, uid: uid, category: self.categories[self.activeSegment].name ?? "", linkedExercise: nil)
                     }
                 }
             } else {
@@ -262,7 +263,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                         debugPrint("Error fetching exercises: \(err)")
                     } else {
                         guard let snap = snapshot else { return }
-                        self.processSnapshot(snapshot: snap, uid: uid, category: self.categories[self.activeSegment], linkedExercise: nil)
+                        self.processSnapshot(snapshot: snap, uid: uid, category: self.categories[self.activeSegment].name ?? "", linkedExercise: nil)
                     }
                 }
             }
@@ -285,7 +286,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
 
             let filtered = snapshot.documents.filter { doc in
                 let categoriesDicts = doc.data()["categories"] as? [[String: Any]] ?? []
-                return categoriesDicts.contains { $0["category"] as? String == categories[activeSegment] }
+                return categoriesDicts.contains { $0["category"] as? String == categories[activeSegment].name }
             }
 
             for document in filtered {
@@ -348,7 +349,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                 let data = document.data()
                 let category = data["category"] as? String ?? ""
                 
-                if category == categories[activeSegment] {
+                if category == categories[activeSegment].name {
                     return true
                 }
             }
@@ -512,7 +513,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             let recentsController = RecentsController()
             let navController = CustomNavigationController(rootViewController: recentsController)
             recentsController.delegate = self
-            recentsController.category = self.categories[self.activeSegment]
+            recentsController.category = self.categories[self.activeSegment].name ?? ""
             self.present(navController, animated: true, completion: nil)
         }
         //alert

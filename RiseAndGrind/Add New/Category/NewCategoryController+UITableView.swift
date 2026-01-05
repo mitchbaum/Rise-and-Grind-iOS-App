@@ -14,17 +14,11 @@ import FirebaseDatabase
 extension NewCategoryController {
 
     
-    // when user taps on row bring them into another view
-    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        // whenever user taps on a file cell, push over the information to the employee view controller
-        tableView.deselectRow(at: indexPath, animated: true)
-    }
-    
     // create footer that displays when there are no files in the table
     override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
         let label = UILabel()
         if categories.count == 0 {
-            label.text = "No Categories added."
+            label.text = "No Workouts added."
         }
         label.textColor = .white
         label.textAlignment = .center
@@ -72,7 +66,7 @@ extension NewCategoryController {
             let category = self.categories[indexPath.row]
             guard let uid = Auth.auth().currentUser?.uid else { return }
             // remove the file from the tableView
-            let deleteAction = UIAlertAction(title: "Delete Category Forever", style: .destructive) { action in
+            let deleteAction = UIAlertAction(title: "Delete Workout and Exercises Forever", style: .destructive) { action in
                 self.categories.remove(at: indexPath.row)
                 self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 print("categories after delete = ", self.categories)
@@ -112,10 +106,9 @@ extension NewCategoryController {
         // make headers refelct what goes information goes into the sections
 
         if section == 0 {
-            label.text = "Existing Categories (swipe to delete)"
+            label.text = "My Workouts"
         }
         
-
         label.backgroundColor = Utilities.loadTheme()
         label.textColor = .white
         label.font =  UIFont.systemFont(ofSize: 18)
@@ -123,6 +116,30 @@ extension NewCategoryController {
 
 
         return label
+    }
+    
+    override func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
+        return true
+    }
+    
+    override func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
+        tableView.beginUpdates()
+        let movedObject = categories[sourceIndexPath.row]
+        categories.remove(at: sourceIndexPath.row)
+        categories.insert(movedObject, at: destinationIndexPath.row)
+        tableView.endUpdates()
+        tableView.reloadData()
+
+    }
+    
+    // removes editing icon to left of cell when reordering
+    override func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
+        return .none
+    }
+    
+    // removes indent to left of cell when reordering
+    override func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
+        return false
     }
     
 }

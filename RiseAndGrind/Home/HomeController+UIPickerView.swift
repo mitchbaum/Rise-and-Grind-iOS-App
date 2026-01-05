@@ -18,13 +18,13 @@ extension HomeController {
     }
     
     func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
-        return categories[row]
+        return categories[row].name
     }
     
     func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
-        UserDefaults.standard.setValue(categories[row], forKey: "selectedCategory")
+        UserDefaults.standard.setValue(categories[row].name, forKey: "selectedCategory")
         activeSegment = row
-        workoutCategorySelectorTextField.text = categories[row]
+        workoutCategorySelectorTextField.text = categories[row].name
         workoutCategorySelectorTextField.resignFirstResponder()
         navigationItem.leftBarButtonItems = populateBarBtnItems(side: "left")
         fetchExercises()

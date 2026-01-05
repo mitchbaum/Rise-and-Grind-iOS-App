@@ -8,7 +8,8 @@
 import UIKit
 
 struct Cat {
-    var name: String?
     var id: String?
+    var name: String?
+    var location: Int?
 }
 
