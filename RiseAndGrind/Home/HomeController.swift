@@ -505,6 +505,11 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             newCategoryController.delegate = self
             self.present(navController, animated: true, completion: nil)
         }
+        let measurements = UIAlertAction(title: "Body Measurements", style: .default) { action in
+            let measurementsController = MeasurementsController()
+            let navController = CustomNavigationController(rootViewController: measurementsController)
+            self.present(navController, animated: true, completion: nil)
+        }
         let settings = UIAlertAction(title: "Settings", style: .default) { action in
             let settingsController = SettingsController()
             let navController = CustomNavigationController(rootViewController: settingsController)
@@ -522,6 +527,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         // change color of alert text
         addWorkout.setValue(color, forKey: "titleTextColor")
         addCategory.setValue(color, forKey: "titleTextColor")
+        measurements.setValue(color, forKey: "titleTextColor")
         settings.setValue(color, forKey: "titleTextColor")
         recents.setValue(color, forKey: "titleTextColor")
         
@@ -532,6 +538,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         
         optionMenu.addAction(addWorkout)
         optionMenu.addAction(addCategory)
+        optionMenu.addAction(measurements)
         optionMenu.addAction(settings)
         optionMenu.addAction(recents)
         optionMenu.addAction(cancelAction)
