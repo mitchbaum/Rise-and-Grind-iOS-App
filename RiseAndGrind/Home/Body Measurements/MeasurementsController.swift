@@ -119,7 +119,7 @@ class MeasurementsController: UIViewController, UITableViewDelegate, UITableView
     }
     
     func sortContents() {
-        measurementsContents.sort(by: {$0.timeStamp ?? "" > $1.timeStamp ?? ""})
+        measurementsContents.sort(by: {$0.timeStamp > $1.timeStamp })
         self.tableView.reloadData()
         populateChart()
     }
@@ -165,6 +165,7 @@ class MeasurementsController: UIViewController, UITableViewDelegate, UITableView
     lazy var dataTypeControl: UISegmentedControl = {
         let color = Utilities.loadTheme()
         let activeSegment = UserDefaults.standard.object(forKey: "measurementsChartSelector") as? String ?? "Weight"
+        let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
         let types = ["Weight", "Muscle", "Fat"]
         let sc = UISegmentedControl(items: types)
         if activeSegment == "Weight" {
@@ -178,7 +179,7 @@ class MeasurementsController: UIViewController, UITableViewDelegate, UITableView
         sc.translatesAutoresizingMaskIntoConstraints = false
         sc.selectedSegmentTintColor = color
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
+        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: appearanceTheme == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
         sc.addTarget(self, action: #selector(dataTypeChanged(sender:)), for: .valueChanged)

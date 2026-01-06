@@ -194,19 +194,24 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         view.backgroundColor = Utilities.loadAppearanceTheme(property: "secondary", optionalMode: mode)
         messageLabel.textColor = textColor
         metricSegmentedControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
+        metricSegmentedControl.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: currAppearanceMode == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         sortMessageLabel.textColor = textColor
         sortSegmentedControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
+        sortSegmentedControl.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: currAppearanceMode == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         expiresLabel.textColor = textColor
         expiresTextField.textColor = textColor
         helperAlertsLabel.textColor = textColor
         helperAlertsControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
+        helperAlertsControl.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: currAppearanceMode == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         showHiddenLabel.textColor = textColor
         showHiddenControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
+        showHiddenControl.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: currAppearanceMode == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         themeLabel.textColor = textColor
         themeControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
+        themeControl.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: currAppearanceMode == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         appearanceThemeLabel.textColor = textColor
         appearanceThemeControl.setTitleTextAttributes(normalTextAttributes, for: .normal)
-        
+        appearanceThemeControl.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: currAppearanceMode == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
     }
     
     func previewNavBarappearance(color: UIColor) {
@@ -221,8 +226,6 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
     }
     
     @objc private func handleMultiTap() {
-
-        print("Multi tap!")
         let deleteAccountAction = UIAlertAction(title: "Delete Account", style: .destructive) { (action) in
             self.hud.textLabel.text = "Deleting Account..."
             self.hud.show(in: self.view, animated: true)
@@ -266,6 +269,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
     }()
     
     let metricSegmentedControl: UISegmentedControl = {
+        let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
         let activeSegment = UserDefaults.standard.object(forKey: "weightMetric")
         let types = ["LBS","KG"]
         let sc = UISegmentedControl(items: types)
@@ -274,7 +278,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         sc.overrideUserInterfaceStyle = .light
         sc.translatesAutoresizingMaskIntoConstraints = false
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
+        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: appearanceTheme == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
 
@@ -305,7 +309,6 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         sc.overrideUserInterfaceStyle = .light
         sc.translatesAutoresizingMaskIntoConstraints = false
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
 
@@ -333,7 +336,6 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         sc.overrideUserInterfaceStyle = .light
         sc.translatesAutoresizingMaskIntoConstraints = false
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
 
@@ -397,7 +399,6 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         sc.overrideUserInterfaceStyle = .light
         sc.translatesAutoresizingMaskIntoConstraints = false
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
 
@@ -431,7 +432,6 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         sc.overrideUserInterfaceStyle = .light
         sc.translatesAutoresizingMaskIntoConstraints = false
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
 
@@ -464,13 +464,13 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
     }()
     
     let appearanceThemeControl: UISegmentedControl = {
-        let activeSegment = UserDefaults.standard.object(forKey: "appearanceTheme")
+        let activeSegment = UserDefaults.standard.object(forKey: "appearanceTheme") as? String ?? "Light"
         let types = ["Light", "Dark"]
         let sc = UISegmentedControl(items: types)
         // default as first item
-        if activeSegment as? String == "Light" {
+        if activeSegment == "Light" {
             sc.selectedSegmentIndex = 0
-        } else if activeSegment as? String == "Dark" {
+        } else if activeSegment == "Dark" {
             sc.selectedSegmentIndex = 1
         } else {
             sc.selectedSegmentIndex = 0
@@ -478,7 +478,6 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         sc.overrideUserInterfaceStyle = .light
         sc.translatesAutoresizingMaskIntoConstraints = false
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
 

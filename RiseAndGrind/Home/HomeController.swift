@@ -341,6 +341,11 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         guard let uid = Auth.auth().currentUser?.uid else { throw URLError(.userAuthenticationRequired) }
         let currentDate = Utilities.timestampToFormattedDate(timeStamp: "\(Date().timeIntervalSince1970)", monthAbbrev: "MMMM")
         do {
+            guard activeSegment < categories.count else {
+                debugPrint("Error: activeSegment \(activeSegment) is out of range for categories count \(categories.count)")
+                return false
+            }
+            
             let querySnapshot = try await db.collection("Users")
               .document(uid)
               .collection("History")

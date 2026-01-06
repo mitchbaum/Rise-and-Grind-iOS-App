@@ -137,6 +137,7 @@ class OptionsController: UIViewController {
     
     let dataTypeControl: UISegmentedControl = {
         let color = Utilities.loadTheme()
+        let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
         let types = ["Weight","Reps"]
         let sc = UISegmentedControl(items: types)
         // default as first item
@@ -145,7 +146,7 @@ class OptionsController: UIViewController {
         sc.translatesAutoresizingMaskIntoConstraints = false
         sc.selectedSegmentTintColor = color
         // changes text color to black for selected button text
-        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: UIColor.white], for: .selected)
+        sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: appearanceTheme == "Light" ? UIColor.white : Utilities.loadAppearanceTheme(property: "primary")], for: .selected)
         // changes text color to black for non selected button text
         sc.setTitleTextAttributes([NSAttributedString.Key.foregroundColor: Utilities.loadAppearanceTheme(property: "text")], for: .normal)
         sc.addTarget(self, action: #selector(dataTypeChanged(sender:)), for: .valueChanged)
