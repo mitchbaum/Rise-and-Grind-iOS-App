@@ -554,7 +554,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             "id": id,
             "timestamp": "\(NSDate().timeIntervalSince1970)",
             "date": Utilities.timestampToFormattedDate(timeStamp: "\(Date().timeIntervalSince1970)", monthAbbrev: "MMMM"),
-            "category": categories[activeSegment]
+            "category": categories[activeSegment].name ?? ""
         ])
         if var leftBarButtonItems = navigationItem.leftBarButtonItems {
             leftBarButtonItems.removeLast()  // Remove the last item

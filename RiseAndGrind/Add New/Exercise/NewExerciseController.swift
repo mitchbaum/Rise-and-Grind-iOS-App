@@ -67,7 +67,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         print("adding new exercise")
         let name = nameTextField.text!
         let category = categorySelectorTextField.text!
-        let note = notesTextView.text!
+        let note = notesTextView.text == "Note" ? "" : notesTextView.text
         if name.contains("/") {
             return showError(title: "Unable to Save", message: "/ is a reserved character. Try using \\ instead.")
         } else if name == "" {
@@ -99,7 +99,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
                                                                                                          "timestamp" : "\(timestamp)",
                                                                                                          "weight" : weight,
                                                                                                          "reps" : reps,
-                                                                                                         "note" : note,
+                                                                                                         "note" : note ?? "",
                                                                                                          "hidden": false])
             db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).collection("Analytics").document(id).setData([
                                                                                                          "timestamp" : "\(timestamp)",

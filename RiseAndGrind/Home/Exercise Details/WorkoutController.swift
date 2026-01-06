@@ -133,7 +133,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     @objc private func handleSave() {
         print("saving exercise")
         let name = nameTextField.text!
-        let note = notesTextView.text!
+        let note = notesTextView.text == "Note" ? "" : notesTextView.text
         weight = []
         reps = []
         let timestamp = NSDate().timeIntervalSince1970
