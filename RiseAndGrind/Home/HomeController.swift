@@ -223,8 +223,10 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                     let id = data["id"] as? String ?? ""
                     let name = data["name"] as? String ?? ""
                     let location = data["location"] as? Int ?? -1
-                    self.categories.append(Cat(id: id, name: name, location: location))
+                    let hidden = data["hidden"] as? Bool ?? false
+                    self.categories.append(Cat(id: id, name: name, location: location, hidden: hidden))
                 }
+                self.categories = self.categories.filter { !($0.hidden) }
                 self.categories.sort(by: {$0.location ?? -1 < $1.location ?? -1})
     
               } catch {

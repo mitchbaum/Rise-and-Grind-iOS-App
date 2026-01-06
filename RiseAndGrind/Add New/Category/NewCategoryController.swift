@@ -52,8 +52,6 @@ class NewCategoryController: UITableViewController {
     @objc private func handleAdd(sender:UIButton) {
         if nameTextField.text == "" { return }
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        
-        
         print("adding new category")
         let name = nameTextField.text!
         if name.contains("/") {
@@ -62,7 +60,8 @@ class NewCategoryController: UITableViewController {
         let catUid = db.collection("Category").document().documentID
         db.collection("Users").document(uid).collection("Category").document(name).setData(["name" : name,
                                                                                             "id" : catUid,
-                                                                                            "location": -1])
+                                                                                            "location": -1,
+                                                                                            "hidden": false])
         { (error) in
             if error != nil {
                 print(error ?? "")
@@ -72,16 +71,6 @@ class NewCategoryController: UITableViewController {
         }
         self.fetchCategories()
         nameTextField.text = ""
-        
-//        dismiss(animated: true) {
-//            Task {
-//                do {
-//                    try await self.delegate?.fetchCategories()
-//                } catch {
-//                    print("Failed to fetch categories: \(error)")
-//                }
-//            }
-//        }
                     
     }
     
@@ -125,8 +114,10 @@ class NewCategoryController: UITableViewController {
                     let name = data["name"] as? String ?? "No category found"
                     let id = data["id"] as? String ?? "No id found"
                     let location = data["location"] as? Int ?? -1
+                    let hidden = data["hidden"] as? Bool ?? false
+
                     
-                    let newCategory = Cat(id: id, name: name, location: location)
+                    let newCategory = Cat(id: id, name: name, location: location, hidden: hidden)
                     self.categories.append(newCategory)
                     
                 }
@@ -175,7 +166,7 @@ class NewCategoryController: UITableViewController {
     }()
     
     let reorderWorkoutsControl: UISegmentedControl = {
-        let types = ["Swipe to Delete", "Reorder"]
+        let types = ["Swipe to Delete or Hide", "Reorder"]
         let sc = UISegmentedControl(items: types)
         let color = Utilities.loadTheme()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String

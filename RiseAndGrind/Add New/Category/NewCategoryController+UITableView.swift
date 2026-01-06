@@ -42,6 +42,17 @@ extension NewCategoryController {
         let textColor = Utilities.loadAppearanceTheme(property: "text")
         cell.nameLabel.text = category.name
         cell.selectionStyle = .none
+        if category.hidden {
+            cell.eyeImageView.isHidden = false
+            cell.nameLabelLeftConstraint?.isActive = false
+            cell.nameLabelLeftConstraint = cell.nameLabel.leftAnchor.constraint(equalTo: cell.eyeImageView.rightAnchor, constant: 8)
+            cell.nameLabelLeftConstraint?.isActive = true
+        } else {
+            cell.eyeImageView.isHidden = true
+            cell.nameLabelLeftConstraint?.isActive = false
+            cell.nameLabelLeftConstraint = cell.nameLabel.leftAnchor.constraint(equalTo: cell.cardView.leftAnchor, constant: 12)
+            cell.nameLabelLeftConstraint?.isActive = true
+        }
         
         // appearance light/dark mode
         cell.nameLabel.textColor = textColor
@@ -61,15 +72,14 @@ extension NewCategoryController {
     }
     
     // delete exercise set
-    override func tableView(_ tableView: UITableView, editActionsForRowAt indexPath: IndexPath) -> [UITableViewRowAction]? {
-        let deleteAction = UITableViewRowAction(style: .destructive, title: "Delete") { (_, indexPath) in
+    override func tableView(_ tableView: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { (_, _, completionHandler) in
             let category = self.categories[indexPath.row]
             guard let uid = Auth.auth().currentUser?.uid else { return }
             // remove the file from the tableView
             let deleteAction = UIAlertAction(title: "Delete Workout and Exercises Forever", style: .destructive) { action in
                 self.categories.remove(at: indexPath.row)
                 self.tableView.deleteRows(at: [indexPath], with: .automatic)
-                print("categories after delete = ", self.categories)
                 self.db.collection("Users").document(uid).collection("Category").document(category.name!).delete()
                 Task {
                     do {
@@ -91,7 +101,7 @@ extension NewCategoryController {
         deleteAction.backgroundColor = UIColor.red
         
         // this puts the action buttons in the row the user swipes so user can actually see the buttons to delete or edit
-        return [deleteAction]
+        return UISwipeActionsConfiguration(actions: [deleteAction])
     }
     
     // creates height of header
@@ -140,6 +150,38 @@ extension NewCategoryController {
     // removes indent to left of cell when reordering
     override func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
         return false
+    }
+    
+    override func tableView(_ tableView: UITableView, editActionsForRowAt indexPath: IndexPath) -> [UITableViewRowAction]? {
+        guard let uid = Auth.auth().currentUser?.uid else { return [] }
+        let themeColor = Utilities.loadTheme()
+        let category = self.categories[indexPath.row].name
+        let isHidden = self.categories[indexPath.row].hidden
+        let docRef = self.db.collection("Users").document(uid).collection("Category").document(category!)
+        let actionTitle = isHidden ? "Show" : "Hide"
+        let action = UITableViewRowAction(style: isHidden ? .normal : .destructive, title: actionTitle) { (_, indexPath) in
+            let hideAction = UIAlertAction(title: actionTitle + " Workout", style: isHidden ? .default : .destructive) { (action) in
+                self.categories[indexPath.row].hidden = !isHidden
+                docRef.updateData(["hidden" : !isHidden])
+                self.tableView.reloadData()
+            }
+            let optionMenu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+            let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
+            optionMenu.addAction(hideAction)
+            optionMenu.addAction(cancelAction)
+            self.present(optionMenu, animated: true, completion: nil)
+
+            
+        }
+        // change color of delete button
+        action.backgroundColor = themeColor
+
+        
+        // this puts the action buttons in the row the user swipes so user can actually see the buttons to delete or edit
+        return [action]
+        
+
+
     }
     
 }

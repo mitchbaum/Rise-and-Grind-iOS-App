@@ -43,9 +43,8 @@ extension ReorderController {
         let timestamp = NSDate().timeIntervalSince1970
         let timeSinceUpdate = Utilities.timestampConversion(timeStamp: exercises[indexPath.row].timeStamp ?? "\(timestamp)").timeAgoDisplay()
         cell.updateLabel.text = timeSinceUpdate
-        let components = timeSinceUpdate.components(separatedBy: " ")
-        let needsUpdating = ["weeks", "month", "months", "year", "years"]
-        if needsUpdating.contains(components[2]) {
+        let expirationMs = UserDefaults.standard.object(forKey: "expirationMs") as? Int64 ?? 7 * 24 * 60 * 60 * 1000 * 2 // 2 week default
+        if Utilities.isExpired(timestamp: exercises[indexPath.row].timeStamp ?? "\(timestamp)", durationMs: expirationMs) {
             cell.alertView.backgroundColor = .red
             cell.updateImageView.tintColor = .red
         } else {
