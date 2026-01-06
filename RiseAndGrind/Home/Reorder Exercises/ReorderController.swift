@@ -23,6 +23,7 @@ class ReorderController: UITableViewController {
     var delegate: ReorderControllerDelegate?
     let userDefaults = UserDefaults.standard
     var exerciseCollectionRef: CollectionReference!
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
     
     let db = Firestore.firestore()
     
@@ -65,9 +66,7 @@ class ReorderController: UITableViewController {
     
     
     @objc private func handleSave() {
-        for (i, exercise) in exercises.enumerated() {
-            print(i, exercise.name ?? "")
-        }
+        impactFeedback.impactOccurred()
         guard let uid = Auth.auth().currentUser?.uid else { return }
         // dispatch tracks the completion of asynchronous tasks. Needed to prevent dismissal of viewcontroller while reordering is in progress
         let dispatchGroup = DispatchGroup()

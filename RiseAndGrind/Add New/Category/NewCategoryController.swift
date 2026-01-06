@@ -17,7 +17,8 @@ protocol newCategoryControllerDelegate {
 }
 
 class NewCategoryController: UITableViewController {
-    
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+
     var delegate: newCategoryControllerDelegate?
     
     //create variable to reference the firebase data so we can read, wirte and update it
@@ -52,6 +53,7 @@ class NewCategoryController: UITableViewController {
     @objc private func handleAdd(sender:UIButton) {
         if nameTextField.text == "" { return }
         guard let uid = Auth.auth().currentUser?.uid else { return }
+        impactFeedback.impactOccurred()
         print("adding new category")
         let name = nameTextField.text!
         if name.contains("/") {

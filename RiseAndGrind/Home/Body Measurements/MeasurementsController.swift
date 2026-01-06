@@ -15,7 +15,8 @@ class MeasurementsController: UIViewController, UITableViewDelegate, UITableView
     private var lineGraphData = MeasurementsLineGraphData()
     private var lineGraphController: UIHostingController<LineGraph>?
     
-    
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+
     let userDefaults = UserDefaults.standard
     let db = Firestore.firestore()
     
@@ -125,6 +126,7 @@ class MeasurementsController: UIViewController, UITableViewDelegate, UITableView
     }
     
     @objc func handleOpenAddMeasurement() {
+        impactFeedback.impactOccurred()
         let addMeasurementController = AddMeasurementController()
         let navController = CustomNavigationController(rootViewController: addMeasurementController)
         addMeasurementController.delegate = self

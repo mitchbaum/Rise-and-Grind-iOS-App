@@ -21,7 +21,8 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
     var availableCategoriesToLink: [String] = []
     var originCategory: String?
     var exerciseName: String?
-    
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+
     public var items: [LinkedInfo] = []
     
     override func viewDidLoad() {
@@ -86,6 +87,7 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
         Utilities.animateView(sender)
         if linkCategorySelectorTextField.text == "" { return }
         if self.items.contains(where: {$0.category == linkCategorySelectorTextField.text!})  { return }
+        impactFeedback.impactOccurred()
         self.items.append(LinkedInfo(category: linkCategorySelectorTextField.text!, location: 0, hidden: false))
         let categoriesForFirestore = self.items.map { info in
             [

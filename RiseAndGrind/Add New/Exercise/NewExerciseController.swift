@@ -23,7 +23,8 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     var sets = [String]()
     let userDefaults = UserDefaults.standard
     let db = Firestore.firestore()
-    
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+
     var weight = [String]()
     var reps = [String]()
     
@@ -65,6 +66,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     
     @objc private func handleAdd() {
         print("adding new exercise")
+        impactFeedback.impactOccurred()
         let name = nameTextField.text!
         let category = categorySelectorTextField.text!
         let note = notesTextView.text == "Note" ? "" : notesTextView.text
@@ -115,6 +117,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     
     @objc private func handleButtonPressed(sender:UIButton) {
         print("Plus button pressed")
+        impactFeedback.impactOccurred()
         // add animation to the button
         Utilities.animateView(sender)
         sets.append("Set added")

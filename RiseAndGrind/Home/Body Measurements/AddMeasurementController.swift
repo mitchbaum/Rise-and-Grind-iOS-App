@@ -16,6 +16,7 @@ protocol AddMeasurementControllerDelegate {
 }
 class AddMeasurementController: UIViewController {
     var delegate: AddMeasurementControllerDelegate?
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
 
     let db = Firestore.firestore()
     
@@ -56,6 +57,7 @@ class AddMeasurementController: UIViewController {
         let bodyFat = Double(fatTextField.text ?? "")
         let timestamp = datePicker.date.timeIntervalSince1970
         guard let uid = Auth.auth().currentUser?.uid else { return }
+        impactFeedback.impactOccurred()
         let measurementsRef = db.collection("Users").document(uid).collection("Measurements").document()
         let id = measurementsRef.documentID
         db.collection("Users").document(uid).collection("Measurements").document(id).setData(["bodyWeight" : bodyWeight ?? NSNull(),

@@ -26,7 +26,8 @@ struct ExpirationTimer {
 
 class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDataSource {
     var delegate: SettingsControllerDelegate?
-    
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+
     let db = Firestore.firestore()
     
     let expiresDurations: [ExpirationTimer] = [
@@ -113,6 +114,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         print("saving settings")
         var sort = ""
         guard let uid = Auth.auth().currentUser?.uid else { return }
+        impactFeedback.impactOccurred()
         if metricSegmentedControl.selectedSegmentIndex == 0 {
             UserDefaults.standard.setValue(0, forKey: "weightMetric")
         } else {

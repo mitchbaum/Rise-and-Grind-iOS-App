@@ -15,7 +15,7 @@ extension HomeController {
     // when user taps on row bring them into another view
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         // whenever user taps on a file cell, push over the information to the employee view controller
-    
+        impactFeedback.impactOccurred()
         let exercise = self.exercises[indexPath.row]
         
         let workoutController = WorkoutController()

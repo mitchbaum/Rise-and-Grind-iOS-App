@@ -17,6 +17,8 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
     
     let userDefaults = UserDefaults.standard
     let db = Firestore.firestore()
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+
     
     var categories = [Cat]()
     var catCollectionReference: CollectionReference!
@@ -560,6 +562,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
     @objc func handleAddToHistory() {
         let db = Firestore.firestore()
         guard let uid = Auth.auth().currentUser?.uid else { return }
+        impactFeedback.impactOccurred()
         let historyRef = db.collection("Users").document(uid).collection("History").document()
         let id = historyRef.documentID
         db.collection("Users").document(uid).collection("History").document(id).setData([

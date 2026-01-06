@@ -27,7 +27,8 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     var categoryCollectionReference: CollectionReference!
     let linkedExercisesController = LinkedExercisesController()
     var SCIndex = 0
-    
+    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+
     let db = Firestore.firestore()
     
     let weightMetric = UserDefaults.standard.object(forKey: "weightMetric")
@@ -132,6 +133,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     
     @objc private func handleSave() {
         print("saving exercise")
+        impactFeedback.impactOccurred()
         let name = nameTextField.text!
         let note = notesTextView.text == "Note" ? "" : notesTextView.text
         weight = []
@@ -240,6 +242,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     
     @objc private func handleButtonPressed(sender:UIButton) {
         // add animation to the button
+        impactFeedback.impactOccurred()
         Utilities.animateView(sender)
         let set = Set(weight: "0", reps: "0")
         
@@ -255,6 +258,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     
     @objc func handleArchiveThisButton(sender:UIButton) {
         print("archiving workout")
+        impactFeedback.impactOccurred()
         Utilities.animateView(sender)
         hud.textLabel.text = "Archiving Workout"
         hud.show(in: view, animated: true)
@@ -364,7 +368,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     }()
 
     
-    let linkButton: UIButton = {
+    lazy var linkButton: UIButton = {
         let button = UIButton()
         let color = Utilities.loadTheme()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
@@ -399,7 +403,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         return textView
     }()
     
-    let addButton: UIButton = {
+    lazy var addButton: UIButton = {
         let button = UIButton()
         let color = Utilities.loadTheme()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
@@ -435,7 +439,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     }()
     
     // create button to view archive
-    let openArchiveButton: UIButton = {
+    lazy var openArchiveButton: UIButton = {
         let button = UIButton()
         let color = Utilities.loadTheme()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
@@ -457,7 +461,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         return button
     }()
     
-    let openAnalyticsButton: UIButton = {
+    lazy var openAnalyticsButton: UIButton = {
         let button = UIButton()
         let color = Utilities.loadTheme()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
@@ -479,7 +483,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         return button
     }()
     
-    let reorderSetsControl: UISegmentedControl = {
+    lazy var reorderSetsControl: UISegmentedControl = {
         let types = ["Swipe to Delete", "Reorder Sets"]
         let sc = UISegmentedControl(items: types)
         let color = Utilities.loadTheme()
