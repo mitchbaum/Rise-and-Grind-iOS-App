@@ -13,7 +13,7 @@ import SwiftUI
 import JGProgressHUD
 
 
-class HomeController: UITableViewController, newCategoryControllerDelegate, WorkoutControllerDelegate, NewExerciseControllerDelegate, SettingsControllerDelegate, ReorderControllerDelegate, RecentsControllerDelegate, UIPickerViewDelegate, UIPickerViewDataSource {
+class HomeController: UITableViewController, newCategoryControllerDelegate, WorkoutControllerDelegate, NewExerciseControllerDelegate, SettingsControllerDelegate, ReorderControllerDelegate, RecentsControllerDelegate, RenameCategoryControllerDelegate, UIPickerViewDelegate, UIPickerViewDataSource {
     
     let userDefaults = UserDefaults.standard
     let db = Firestore.firestore()

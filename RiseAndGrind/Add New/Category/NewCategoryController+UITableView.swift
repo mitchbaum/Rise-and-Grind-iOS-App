@@ -12,6 +12,21 @@ import Firebase
 import FirebaseDatabase
 
 extension NewCategoryController {
+    
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let renameCategoryController = RenameCategoryController()
+        let navController = CustomNavigationController(rootViewController: renameCategoryController)
+        renameCategoryController.delegate = self
+        renameCategoryController.categoryId = self.categories[indexPath.row].id
+        renameCategoryController.categoryNameTextField.text = self.categories[indexPath.row].name
+        if let sheet = navController.sheetPresentationController {
+            sheet.detents = [.custom{ context in return 200 }, .large()] // Set to medium (half height) and large (full screen)
+            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
+            sheet.preferredCornerRadius = 16     // Optional: add corner radius
+        }
+        self.present(navController, animated: true, completion: nil)
+        tableView.deselectRow(at: indexPath, animated: true)
+    }
 
     
     // create footer that displays when there are no files in the table

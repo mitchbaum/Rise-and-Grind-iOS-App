@@ -26,6 +26,7 @@
 		74E344472F0D7AD20026389D /* MeasurementsLineGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E344462F0D7AC90026389D /* MeasurementsLineGraph.swift */; };
 		74E344492F0D86980026389D /* AddMeasurementController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E344482F0D86930026389D /* AddMeasurementController.swift */; };
 		74EFAAA12D3AE86A00987799 /* ReorderCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74EFAAA02D3AE86A00987799 /* ReorderCell.swift */; };
+		74F783FA2F118EAB00590B9E /* RenameCategoryController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F783F92F118EA400590B9E /* RenameCategoryController.swift */; };
 		8010F8002783BEB600929CD6 /* NewExerciseController+UIPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8010F7FF2783BEB600929CD6 /* NewExerciseController+UIPickerView.swift */; };
 		8010F8062783CBC700929CD6 /* CatModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8010F8052783CBC700929CD6 /* CatModel.swift */; };
 		8010F8082783CD3E00929CD6 /* WorkoutController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8010F8072783CD3E00929CD6 /* WorkoutController.swift */; };
@@ -99,6 +100,7 @@
 		74E344462F0D7AC90026389D /* MeasurementsLineGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasurementsLineGraph.swift; sourceTree = "<group>"; };
 		74E344482F0D86930026389D /* AddMeasurementController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddMeasurementController.swift; sourceTree = "<group>"; };
 		74EFAAA02D3AE86A00987799 /* ReorderCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderCell.swift; sourceTree = "<group>"; };
+		74F783F92F118EA400590B9E /* RenameCategoryController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameCategoryController.swift; sourceTree = "<group>"; };
 		7FDBBDEFD6DD7EBF37D3EDBB /* Pods-RiseAndGrind-RiseAndGrindUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RiseAndGrind-RiseAndGrindUITests.debug.xcconfig"; path = "Target Support Files/Pods-RiseAndGrind-RiseAndGrindUITests/Pods-RiseAndGrind-RiseAndGrindUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		8010F7FF2783BEB600929CD6 /* NewExerciseController+UIPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NewExerciseController+UIPickerView.swift"; sourceTree = "<group>"; };
 		8010F8052783CBC700929CD6 /* CatModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatModel.swift; sourceTree = "<group>"; };
@@ -243,6 +245,7 @@
 		8010F8022783C24E00929CD6 /* Category */ = {
 			isa = PBXGroup;
 			children = (
+				74F783F92F118EA400590B9E /* RenameCategoryController.swift */,
 				8045FF23270BD42900DD3393 /* NewCategoryController.swift */,
 				80604635274C43C4009C3D29 /* NewCategoryController+UITableView.swift */,
 				80604639274C469F009C3D29 /* CategoryCell.swift */,
@@ -632,6 +635,7 @@
 				8045FEE6270A682000DD3393 /* AppDelegate.swift in Sources */,
 				8060463A274C469F009C3D29 /* CategoryCell.swift in Sources */,
 				8045FF24270BD42900DD3393 /* NewCategoryController.swift in Sources */,
+				74F783FA2F118EAB00590B9E /* RenameCategoryController.swift in Sources */,
 				74953C9C2C33591100C51AB1 /* SetModel.swift in Sources */,
 				74E3443F2F0D76ED0026389D /* MeasurementsController.swift in Sources */,
 				8010F8162788EE9600929CD6 /* ArchiveCell.swift in Sources */,

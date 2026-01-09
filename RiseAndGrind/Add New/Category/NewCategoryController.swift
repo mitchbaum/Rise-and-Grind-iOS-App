@@ -14,9 +14,10 @@ import FirebaseAuth
 
 protocol newCategoryControllerDelegate {
     func fetchCategories() async throws
+    func fetchExercises()
 }
 
-class NewCategoryController: UITableViewController {
+class NewCategoryController: UITableViewController, RenameCategoryControllerDelegate {
     let impactFeedback = UIImpactFeedbackGenerator(style: .light)
 
     var delegate: newCategoryControllerDelegate?
@@ -93,6 +94,7 @@ class NewCategoryController: UITableViewController {
                 Task {
                     do {
                         try await self.delegate?.fetchCategories()
+                        self.delegate?.fetchExercises()
                     } catch {
                         print("Failed to fetch categories: \(error)")
                     }
@@ -153,7 +155,7 @@ class NewCategoryController: UITableViewController {
         return textField
     }()
     
-    let addButton: UIButton = {
+    lazy var addButton: UIButton = {
         let button = UIButton()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
         let color = Utilities.loadTheme()
@@ -167,7 +169,7 @@ class NewCategoryController: UITableViewController {
         return button
     }()
     
-    let reorderWorkoutsControl: UISegmentedControl = {
+    lazy var reorderWorkoutsControl: UISegmentedControl = {
         let types = ["Swipe to Delete or Hide", "Reorder"]
         let sc = UISegmentedControl(items: types)
         let color = Utilities.loadTheme()
