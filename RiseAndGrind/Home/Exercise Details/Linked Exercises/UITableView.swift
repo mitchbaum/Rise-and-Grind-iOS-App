@@ -15,7 +15,7 @@ extension LinkedExercisesController {
     // create some cells for the rows
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "LinkedExerciseCell", for: indexPath)
-        cell.textLabel?.text = items[indexPath.row].category
+        cell.textLabel?.text = self.allCategories.first(where: {$0.id == items[indexPath.row].categoryId})?.name
         cell.selectionStyle = .none
         cell.backgroundColor = Utilities.loadAppearanceTheme(property: "primaryCell")
         cell.textLabel?.textColor = Utilities.loadAppearanceTheme(property: "text")

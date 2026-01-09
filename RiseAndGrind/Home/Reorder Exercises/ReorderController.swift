@@ -28,8 +28,7 @@ class ReorderController: UITableViewController {
     let db = Firestore.firestore()
     
     var exercises = [Exercise]()
-    
-    let category = UserDefaults.standard.object(forKey: "selectedCategory") as! String
+    var currCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     
     // add loading HUD status for when fetching data from server
     let hud: JGProgressHUD = {
@@ -75,12 +74,12 @@ class ReorderController: UITableViewController {
             if exercise.linkedExercise != nil {
                 var updatedLocationCategories: [LinkedInfo] = exercise.linkedExercise?.categories ?? []
                 for index in updatedLocationCategories.indices {
-                    if updatedLocationCategories[index].category != category { continue }
+                    if updatedLocationCategories[index].categoryId != currCategory.id { continue }
                     updatedLocationCategories[index].location = i
                 }
                 let categoriesForFirestore = updatedLocationCategories.map { info in
                     [
-                        "category": info.category,
+                        "categoryId": info.categoryId,
                         "location": info.location,
                         "hidden": info.hidden
                     ]
@@ -88,7 +87,7 @@ class ReorderController: UITableViewController {
                 db.collection("Users").document(uid).collection("LinkedExercises").document(exercise.linkedExercise?.id ?? "").updateData(["categories" : categoriesForFirestore])
                 dispatchGroup.leave()
             } else {
-                db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(exercise.name ?? "").updateData(["location" : i]) { error in
+                db.collection("Users").document(uid).collection("Category").document(currCategory.id).collection("Exercises").document(exercise.name ?? "").updateData(["location" : i]) { error in
                     if let error = error {
                         print("Error updating document's order: \(error)")
                     } else {

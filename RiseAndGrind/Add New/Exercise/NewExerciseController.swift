@@ -62,54 +62,74 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         setupUI()
     }
     
-    
-    
     @objc private func handleAdd() {
+        Task {
+            do {
+                try await performCreate()
+            } catch {
+                print("Error: \(error)")
+                showError(title: "Error", message: "Failed to add exercise")
+            }
+        }
+    }
+
+
+    @objc private func performCreate() async throws {
         print("adding new exercise")
         impactFeedback.impactOccurred()
-        let name = nameTextField.text!
-        let category = categorySelectorTextField.text!
-        let note = notesTextView.text == "Note" ? "" : notesTextView.text
+        guard let name = nameTextField.text, !name.isEmpty else {
+            return showError(title: "Unable to add exercise", message: "Please fill in the name field.")
+        }
+        
+        guard let categoryName = categorySelectorTextField.text, !categoryName.isEmpty else {
+            return showError(title: "Unable to add exercise", message: "Please fill in the category field.")
+        }
+        
         if name.contains("/") {
             return showError(title: "Unable to Save", message: "/ is a reserved character. Try using \\ instead.")
-        } else if name == "" {
-            return showError(title: "Unable to add exercise", message: "Please fill in the name field.")
-        } else if category == "" {
-            return showError(title: "Unable to add exercise", message: "Please fill in the category field.")
-        } else {
-            weight = []
-            reps = []
-            let timestamp = NSDate().timeIntervalSince1970
-            let setCell: [WeightRepsCell] = self.tableView.visibleCells as? [WeightRepsCell] ?? []
-            
-            let db = Firestore.firestore()
-            for cell in setCell {
-                if cell.weightTextField.text == "" {
-                    weight.append("0")
-                } else {
-                    weight.append(cell.weightTextField.text ?? "")
-                }
-                //weight.append(cell.weightTextField.text ?? "0")
-                reps.append(cell.repsTextField.text ?? "-")
-            }
-            guard let uid = Auth.auth().currentUser?.uid else { return }
-            let analyticsRef = db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).collection("Analytics").document()
-            let id = analyticsRef.documentID
-            db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).setData(["name" : name,
-                                                                                                         "category" : category,
-                                                                                                         "location" : -1,
-                                                                                                         "timestamp" : "\(timestamp)",
-                                                                                                         "weight" : weight,
-                                                                                                         "reps" : reps,
-                                                                                                         "note" : note ?? "",
-                                                                                                         "hidden": false])
-            db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).collection("Analytics").document(id).setData([
-                                                                                                         "timestamp" : "\(timestamp)",
-                                                                                                         "weight" : weight,
-                                                                                                         "reps" : reps,
-                                                                                                         "id" : id
-                                                                                                         ])
         }
+        let note = notesTextView.text == "Note" ? "" : notesTextView.text
+        weight = []
+        reps = []
+        let timestamp = NSDate().timeIntervalSince1970
+        let setCell: [WeightRepsCell] = self.tableView.visibleCells as? [WeightRepsCell] ?? []
+        
+        let db = Firestore.firestore()
+        for cell in setCell {
+            if cell.weightTextField.text == "" {
+                weight.append("0")
+            } else {
+                weight.append(cell.weightTextField.text ?? "")
+            }
+            reps.append(cell.repsTextField.text ?? "-")
+        }
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+
+        let querySnapshot = try await db.collection("Users").document(uid).collection("Category").whereField("name", isEqualTo: categoryName).getDocuments()
+        guard let categoryDoc = querySnapshot.documents.first else {
+            print("Category not found")
+            return
+        }
+        let categoryId = categoryDoc.documentID
+        let analyticsRef = db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Analytics").document()
+        let id = analyticsRef.documentID
+        
+        try await db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).setData(["name" : name,
+                                                                                                     "category" : categoryName,
+                                                                                                     "location" : -1,
+                                                                                                     "timestamp" : "\(timestamp)",
+                                                                                                     "weight" : weight,
+                                                                                                     "reps" : reps,
+                                                                                                     "note" : note ?? "",
+                                                                                                     "hidden": false])
+        try await db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Analytics").document(id).setData([
+                                                                                                     "timestamp" : "\(timestamp)",
+                                                                                                     "weight" : weight,
+                                                                                                     "reps" : reps,
+                                                                                                     "id" : id
+                                                                                                     ])
+
+        
         dismiss(animated: true, completion: {
             self.delegate?.fetchExercises()
         })

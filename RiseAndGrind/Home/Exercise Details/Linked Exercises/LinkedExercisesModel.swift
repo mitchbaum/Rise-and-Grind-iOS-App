@@ -11,12 +11,12 @@ import Foundation
 struct LinkedExercise {
     var id: String?
     var exerciseName: String?
-    var originCategory: String?
+    var originCategoryId: String?
     var categories: [LinkedInfo]
 }
 
 struct LinkedInfo {
-    var category: String
+    var categoryId: String
     var location: Int
     var hidden: Bool
 }

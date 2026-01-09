@@ -18,7 +18,7 @@ class OptionsController: UIViewController {
     let db = Firestore.firestore()
     
     public var exerciseName: String = ""
-    public var exerciseCategory: String = ""
+    public var exerciseCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     public var dataType: String = ""
     public var includeArchive: Bool = false
 
@@ -49,7 +49,7 @@ class OptionsController: UIViewController {
         let documentRef = db.collection("Users")
                .document(uid)
                .collection("Category")
-               .document(exerciseCategory)
+               .document(exerciseCategory.id)
                .collection("Exercises")
                .document(exerciseName)
         do {
@@ -85,7 +85,7 @@ class OptionsController: UIViewController {
         let value = mySwitch.isOn
         print("switch value changed \(value)")
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        db.collection("Users").document(uid).collection("Category").document(exerciseCategory).collection("Exercises").document(exerciseName).updateData(["chartIncludeArchive": value])
+        db.collection("Users").document(uid).collection("Category").document(exerciseCategory.id).collection("Exercises").document(exerciseName).updateData(["chartIncludeArchive": value])
         self.delegate?.applyOptions()
     }
     
@@ -102,7 +102,7 @@ class OptionsController: UIViewController {
                 value = "Weight"
         }
         
-        db.collection("Users").document(uid).collection("Category").document(exerciseCategory).collection("Exercises").document(exerciseName).updateData(["chartDataType": value])
+        db.collection("Users").document(uid).collection("Category").document(exerciseCategory.id).collection("Exercises").document(exerciseName).updateData(["chartDataType": value])
         self.delegate?.applyOptions()
         
     }
@@ -118,7 +118,7 @@ class OptionsController: UIViewController {
         return label
     }()
 
-    let archivedDataSwitch: UISwitch = {
+    lazy var archivedDataSwitch: UISwitch = {
         let mySwitch = UISwitch()
         mySwitch.onTintColor = Utilities.loadTheme()
         mySwitch.translatesAutoresizingMaskIntoConstraints = false
@@ -135,7 +135,7 @@ class OptionsController: UIViewController {
         return label
     }()
     
-    let dataTypeControl: UISegmentedControl = {
+    lazy var dataTypeControl: UISegmentedControl = {
         let color = Utilities.loadTheme()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
         let types = ["Weight","Reps"]

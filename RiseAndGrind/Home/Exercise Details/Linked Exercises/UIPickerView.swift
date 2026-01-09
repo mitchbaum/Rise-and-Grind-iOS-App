@@ -16,11 +16,12 @@ extension LinkedExercisesController {
     }
     
     func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
-        return availableCategoriesToLink[row]
+        return availableCategoriesToLink[row].name
     }
     
     func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
-        linkCategorySelectorTextField.text = availableCategoriesToLink[row]
+        linkCategorySelectorTextField.text = availableCategoriesToLink[row].name
+        linkThisCategoryId = availableCategoriesToLink[row].id
         linkCategorySelectorTextField.resignFirstResponder()
     }
 }

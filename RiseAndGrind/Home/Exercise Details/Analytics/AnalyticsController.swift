@@ -27,7 +27,7 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
     var chartIncludeArchiveOption: Bool = false
     
     public var exerciseName: String = ""
-    public var exerciseCategory: String = ""
+    public var exerciseCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     
     
     override func viewDidLoad() {
@@ -79,7 +79,7 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
         let documentRef = db.collection("Users")
                .document(uid)
                .collection("Category")
-               .document(exerciseCategory)
+               .document(exerciseCategory.id)
                .collection("Exercises")
                .document(exerciseName)
         do {
@@ -133,10 +133,10 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
     func fetchAnalytics() {
         analyticsContents = []
         let name = exerciseName
-        let category = exerciseCategory
+        let categoryId = exerciseCategory.id
         let db = Firestore.firestore()
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).collection("Analytics")
+        db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Analytics")
             .getDocuments { (snapshot, error) in
             if let err = error {
                 debugPrint("Error fetching analytics: \(err)")
@@ -166,10 +166,10 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
     func fetchArchive() {
         archiveContents = []
         let name = exerciseName
-        let category = exerciseCategory
+        let categoryId = exerciseCategory.id
         let db = Firestore.firestore()
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).collection("Archive")
+        db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Archive")
             .getDocuments { (snapshot, error) in
             if let err = error {
                 debugPrint("Error fetching chart archive: \(err)")

@@ -60,7 +60,7 @@ class NewCategoryController: UITableViewController {
             return showError(title: "Unable to Save", message: "/ is a reserved character. Try using \\ instead.")
         }
         let catUid = db.collection("Category").document().documentID
-        db.collection("Users").document(uid).collection("Category").document(name).setData(["name" : name,
+        db.collection("Users").document(uid).collection("Category").document(catUid).setData(["name" : name,
                                                                                             "id" : catUid,
                                                                                             "location": -1,
                                                                                             "hidden": false])
@@ -81,7 +81,7 @@ class NewCategoryController: UITableViewController {
         let dispatchGroup = DispatchGroup()
         for (i, category) in categories.enumerated() {
             dispatchGroup.enter()
-            db.collection("Users").document(uid).collection("Category").document(category.name ?? "").updateData(["location" : i]) { error in
+            db.collection("Users").document(uid).collection("Category").document(category.id).updateData(["location" : i]) { error in
                 if let error = error {
                     print("Error updating category document's order: \(error)")
                 }

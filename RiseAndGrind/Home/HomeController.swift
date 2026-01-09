@@ -21,6 +21,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
 
     
     var categories = [Cat]()
+    var currCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     var catCollectionReference: CollectionReference!
     var exerciseCollectionRef: CollectionReference!
     
@@ -195,8 +196,8 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             exercises.sort(by: {$0.name ?? "" < $1.name ?? ""})
         } else if sortMetric as! String == "Custom" {
             exercises.sort {
-                let lhsLocation = $0.linkedExercise?.categories.first(where: { $0.category == workoutCategorySelectorTextField.text })?.location ?? $0.location ?? 0
-                let rhsLocation = $1.linkedExercise?.categories.first(where: { $0.category == workoutCategorySelectorTextField.text })?.location ?? $1.location ?? 0
+                let lhsLocation = $0.linkedExercise?.categories.first(where: { $0.categoryId == currCategory.id })?.location ?? $0.location ?? 0
+                let rhsLocation = $1.linkedExercise?.categories.first(where: { $0.categoryId == currCategory.id })?.location ?? $1.location ?? 0
                 return lhsLocation < rhsLocation
             }
 
@@ -251,14 +252,15 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         workoutCategorySelectorTextField.text = categories[activeSegment].name
         UserDefaults.standard.setValue(categories[activeSegment].name, forKey: "selectedCategory")
         let showHidden = userDefaults.object(forKey: "showHidden") as? Bool ?? true
-        self.exerciseCollectionRef = db.collection("Users").document(uid).collection("Category").document(categories[activeSegment].name ?? "").collection("Exercises")
+        currCategory = categories[activeSegment]
+        self.exerciseCollectionRef = db.collection("Users").document(uid).collection("Category").document(currCategory.id).collection("Exercises")
             if showHidden {
                 self.exerciseCollectionRef.getDocuments { (snapshot, error) in
                     if let err = error {
                         debugPrint("Error fetching exercises: \(err)")
                     } else {
                         guard let snap = snapshot else { return }
-                        self.processSnapshot(snapshot: snap, uid: uid, category: self.categories[self.activeSegment].name ?? "", linkedExercise: nil)
+                        self.processSnapshot(snapshot: snap, uid: uid, categoryId: self.currCategory.id, linkedExercise: nil)
                     }
                 }
             } else {
@@ -267,7 +269,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                         debugPrint("Error fetching exercises: \(err)")
                     } else {
                         guard let snap = snapshot else { return }
-                        self.processSnapshot(snapshot: snap, uid: uid, category: self.categories[self.activeSegment].name ?? "", linkedExercise: nil)
+                        self.processSnapshot(snapshot: snap, uid: uid, categoryId: self.currCategory.id, linkedExercise: nil)
                     }
                 }
             }
@@ -290,7 +292,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
 
             let filtered = snapshot.documents.filter { doc in
                 let categoriesDicts = doc.data()["categories"] as? [[String: Any]] ?? []
-                return categoriesDicts.contains { $0["category"] as? String == categories[activeSegment].name }
+                return categoriesDicts.contains { $0["categoryId"] as? String == categories[activeSegment].id }
             }
 
             for document in filtered {
@@ -298,31 +300,31 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
 
                 let id = data["id"] as? String
                 let exerciseName = data["exerciseName"] as? String
-                let originCategory = data["originCategory"] as? String
+                let originCategoryId = data["originCategoryId"] as? String
                 let categoriesDicts = data["categories"] as? [[String: Any]] ?? []
                 // Map dictionaries to LinkedInfo structs
                 let categories: [LinkedInfo] = categoriesDicts.compactMap { dict in
-                    guard let category = dict["category"] as? String,
+                    guard let categoryId = dict["categoryId"] as? String,
                           let location = dict["location"] as? Int,
                           let hidden = dict["hidden"] as? Bool else { return nil }
-                    return LinkedInfo(category: category, location: location, hidden: hidden)
+                    return LinkedInfo(categoryId: categoryId, location: location, hidden: hidden)
                 }
-                let exercise = LinkedExercise(id: id, exerciseName: exerciseName, originCategory: originCategory, categories: categories)
+                let exercise = LinkedExercise(id: id, exerciseName: exerciseName, originCategoryId: originCategoryId, categories: categories)
                 linked.append(exercise)
                 
             }
             
             for linkedExercise in linked {
-                let linkedExerciseSnapshot = db.collection("Users").document(uid).collection("Category").document(linkedExercise.originCategory ?? "").collection("Exercises").whereField("name", isEqualTo: linkedExercise.exerciseName ?? "")
-                let isHidden = linkedExercise.categories.first(where: { $0.category == workoutCategorySelectorTextField.text })?.hidden ?? false
+                let linkedExerciseSnapshot = db.collection("Users").document(uid).collection("Category").document(linkedExercise.originCategoryId ?? "").collection("Exercises").whereField("name", isEqualTo: linkedExercise.exerciseName ?? "")
+                let isHidden = linkedExercise.categories.first(where: { $0.categoryId == currCategory.id })?.hidden ?? false
                 do {
                     let snapshot = try await linkedExerciseSnapshot.getDocuments()
                     if !showHidden { // dont show hidden ones
                         if !isHidden {
-                            self.processSnapshot(snapshot: snapshot, uid: uid, category: linkedExercise.originCategory ?? "", linkedExercise: linkedExercise)
+                            self.processSnapshot(snapshot: snapshot, uid: uid, categoryId: linkedExercise.originCategoryId ?? "", linkedExercise: linkedExercise)
                         }
                     } else {
-                        self.processSnapshot(snapshot: snapshot, uid: uid, category: linkedExercise.originCategory ?? "", linkedExercise: linkedExercise)
+                        self.processSnapshot(snapshot: snapshot, uid: uid, categoryId: linkedExercise.originCategoryId ?? "", linkedExercise: linkedExercise)
                     }
                 } catch {
                     debugPrint("Error fetching exercise using linked values: \(error)")
@@ -370,7 +372,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
           }
     }
     
-    private func processSnapshot(snapshot: QuerySnapshot, uid: String, category: String, linkedExercise: LinkedExercise?) {
+    private func processSnapshot(snapshot: QuerySnapshot, uid: String, categoryId: String, linkedExercise: LinkedExercise?) {
         print("processing snapshot")
         for document in snapshot.documents {
             let data = document.data()
@@ -494,6 +496,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         let reorderController = ReorderController()
         let navController = CustomNavigationController(rootViewController: reorderController)
         reorderController.delegate = self
+        reorderController.currCategory = currCategory
         self.present(navController, animated: true, completion: nil)
     }
     

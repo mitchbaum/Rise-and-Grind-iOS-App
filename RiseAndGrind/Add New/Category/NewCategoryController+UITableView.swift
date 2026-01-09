@@ -74,13 +74,13 @@ extension NewCategoryController {
     // delete exercise set
     override func tableView(_ tableView: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { (_, _, completionHandler) in
-            let category = self.categories[indexPath.row]
+            let categoryId = self.categories[indexPath.row].id
             guard let uid = Auth.auth().currentUser?.uid else { return }
             // remove the file from the tableView
             let deleteAction = UIAlertAction(title: "Delete Workout and Exercises Forever", style: .destructive) { action in
                 self.categories.remove(at: indexPath.row)
                 self.tableView.deleteRows(at: [indexPath], with: .automatic)
-                self.db.collection("Users").document(uid).collection("Category").document(category.name!).delete()
+                self.db.collection("Users").document(uid).collection("Category").document(categoryId).delete()
                 Task {
                     do {
                         try await self.delegate?.fetchCategories()
@@ -155,9 +155,9 @@ extension NewCategoryController {
     override func tableView(_ tableView: UITableView, editActionsForRowAt indexPath: IndexPath) -> [UITableViewRowAction]? {
         guard let uid = Auth.auth().currentUser?.uid else { return [] }
         let themeColor = Utilities.loadTheme()
-        let category = self.categories[indexPath.row].name
+        let categoryId = self.categories[indexPath.row].id
         let isHidden = self.categories[indexPath.row].hidden
-        let docRef = self.db.collection("Users").document(uid).collection("Category").document(category!)
+        let docRef = self.db.collection("Users").document(uid).collection("Category").document(categoryId)
         let actionTitle = isHidden ? "Show" : "Hide"
         let action = UITableViewRowAction(style: isHidden ? .normal : .destructive, title: actionTitle) { (_, indexPath) in
             let hideAction = UIAlertAction(title: actionTitle + " Workout", style: isHidden ? .default : .destructive) { (action) in

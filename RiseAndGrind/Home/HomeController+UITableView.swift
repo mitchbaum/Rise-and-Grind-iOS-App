@@ -17,19 +17,21 @@ extension HomeController {
         // whenever user taps on a file cell, push over the information to the employee view controller
         impactFeedback.impactOccurred()
         let exercise = self.exercises[indexPath.row]
-        
+        print("selecting exercise", exercise)
         let workoutController = WorkoutController()
         workoutController.delegate = self
-
         workoutController.nameTextField.text = exercise.name
-        workoutController.originCategory = exercise.category ?? ""
+        var origin: Cat
+        if exercise.linkedExercise != nil {
+            origin = self.categories.first(where: {$0.id == exercise.linkedExercise?.originCategoryId}) ?? Cat(id: "", name: "", location: -1, hidden: false)
+        } else {
+            origin = currCategory
+        }
+        workoutController.originCategory = origin
+        workoutController.allCategories = categories
         workoutController.lastUpdatedTimestamp = exercise.timeStamp ?? ""
-
         let navController = CustomNavigationController(rootViewController: workoutController)
-        
-        // push into new viewcontroller
         present(navController, animated: true, completion: nil)
-
         tableView.deselectRow(at: indexPath, animated: true)
     }
     
@@ -38,7 +40,7 @@ extension HomeController {
         let label = UILabel()
         if isSignedIn == true {
             if exercises.count == 0 {
-                label.text = "\n\n\n\n\n No workouts added. \n\n Tap the + icon to add your first workout!"
+                label.text = "\n\n\n\n\n No workouts added. \n\n Create an Exercise to begin!"
                 label.textColor = .white
             }
         } else {
@@ -144,7 +146,7 @@ extension HomeController {
             
         }
         cell.linkImageView.isHidden = true
-        let isHidden = isLinkedExercise ? exercises[indexPath.row].linkedExercise?.categories.first(where: { $0.category == workoutCategorySelectorTextField.text})?.hidden : exercises[indexPath.row].hidden ?? false
+        let isHidden = isLinkedExercise ? exercises[indexPath.row].linkedExercise?.categories.first(where: { $0.categoryId == currCategory.id})?.hidden : exercises[indexPath.row].hidden ?? false
         
         if isHidden ?? false {
             cell.eyeImageView.isHidden = false
@@ -204,20 +206,20 @@ extension HomeController {
         var categoriesForFirestore: Any = []
         if exercise.linkedExercise != nil {
             updatingLinkedExercise = true
-            isHidden = exercise.linkedExercise?.categories.first(where: { $0.category == workoutCategorySelectorTextField.text })?.hidden ?? false
+            isHidden = exercise.linkedExercise?.categories.first(where: { $0.categoryId == currCategory.id })?.hidden ?? false
             docRef = self.db.collection("Users").document(uid).collection("LinkedExercises").document(exercise.linkedExercise?.id ?? "")
             var updatedHiddenCategories: [LinkedInfo] = exercise.linkedExercise?.categories ?? []
             for index in updatedHiddenCategories.indices {
-                if updatedHiddenCategories[index].category != workoutCategorySelectorTextField.text { continue }
+                if updatedHiddenCategories[index].categoryId != currCategory.id { continue }
                 updatedHiddenCategories[index].hidden = !isHidden
             }
-            categoriesForFirestore = updatedHiddenCategories.map { info in [ "category": info.category, "location": info.location, "hidden": info.hidden ] }
+            categoriesForFirestore = updatedHiddenCategories.map { info in [ "categoryId": info.categoryId, "location": info.location, "hidden": info.hidden ] }
         }
         let actionTitle = isHidden ? "Show" : "Hide"
         let action = UITableViewRowAction(style: isHidden ? .normal : .destructive, title: actionTitle) { (_, indexPath) in
             let hideAction = UIAlertAction(title: actionTitle + " Exercise", style: isHidden ? .default : .destructive) { (action) in
                 if updatingLinkedExercise {
-                    guard let index = self.exercises[indexPath.row].linkedExercise?.categories.firstIndex(where: { $0.category == self.workoutCategorySelectorTextField.text }) else { return }
+                    guard let index = self.exercises[indexPath.row].linkedExercise?.categories.firstIndex(where: { $0.categoryId == self.currCategory.id }) else { return }
                     self.exercises[indexPath.row].linkedExercise?.categories[index].hidden = !isHidden
                     docRef.updateData(["categories" : categoriesForFirestore])
                 } else {

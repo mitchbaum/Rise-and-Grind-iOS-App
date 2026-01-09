@@ -12,14 +12,19 @@ import FirebaseAuth
 protocol LinkedExercisesControllerDelegate {
     func fetchLinkedCategories() async throws
 }
-
+struct Category {
+    let id: String
+    let name: String
+}
 class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UIPickerViewDataSource {
     
     var delegate: LinkedExercisesControllerDelegate?
     let db = Firestore.firestore()
     var exerciseLinkDetails: LinkedExercise?
-    var availableCategoriesToLink: [String] = []
-    var originCategory: String?
+    var availableCategoriesToLink: [Category] = []
+    var linkThisCategoryId: String = ""
+    var originCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
+    var allCategories: [Cat] = []
     var exerciseName: String?
     let impactFeedback = UIImpactFeedbackGenerator(style: .light)
 
@@ -57,7 +62,7 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
     
     func fetchAvailableCategoriesToLink() async throws {
         availableCategoriesToLink = []
-        var allCategories: [String] = []
+        var allCategories: [Category] = []
         guard let uid = Auth.auth().currentUser?.uid else { return }
         let documentRef = db.collection("Users").document(uid).collection("Category")
         do {
@@ -65,15 +70,16 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
             for document in snapshot.documents {
                 let data = document.data()
                 let name = data["name"] as? String
+                let id = data["id"] as? String
               
-                allCategories.append(name ?? "")
+                allCategories.append(Category(id: id ?? "", name: name ?? ""))
             }
             for cat in allCategories {
                 if let details = exerciseLinkDetails {
-                    let alreadyLinked = details.categories.contains(where: { $0.category == cat })
+                    let alreadyLinked = details.categories.contains(where: { $0.categoryId == cat.id })
                     if alreadyLinked { continue }
                 }
-                if originCategory == cat { continue }
+                if originCategory.id == cat.id { continue }
                 availableCategoriesToLink.append(cat)
             }
             
@@ -85,13 +91,13 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
     
     @objc func handleAddToLinkCategories(sender:UIButton) {
         Utilities.animateView(sender)
-        if linkCategorySelectorTextField.text == "" { return }
-        if self.items.contains(where: {$0.category == linkCategorySelectorTextField.text!})  { return }
+        if linkCategorySelectorTextField.text == "" || linkThisCategoryId == "" { return }
+        if self.items.contains(where: {$0.categoryId == originCategory.id})  { return }
         impactFeedback.impactOccurred()
-        self.items.append(LinkedInfo(category: linkCategorySelectorTextField.text!, location: 0, hidden: false))
+        self.items.append(LinkedInfo(categoryId: linkThisCategoryId, location: 0, hidden: false))
         let categoriesForFirestore = self.items.map { info in
             [
-                "category": info.category,
+                "categoryId": info.categoryId,
                 "location": info.location,
                 "hidden": info.hidden
             ]
@@ -107,7 +113,7 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
                     .document(self.exerciseLinkDetails?.id ?? newId)
                     .setData(["categories" : categoriesForFirestore,
                               "id": self.exerciseLinkDetails?.id ?? newId,
-                              "originCategory": originCategory ?? "",
+                              "originCategoryId": originCategory.id,
                               "exerciseName": exerciseName ?? ""])
                 
                 try await self.delegate?.fetchLinkedCategories()
@@ -153,7 +159,7 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
         
     }()
     
-    let linkButton: UIButton = {
+    lazy var linkButton: UIButton = {
         let button = UIButton()
         let appearanceTheme = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
         let color = Utilities.loadTheme()

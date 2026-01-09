@@ -8,7 +8,7 @@
 import UIKit
 
 struct Cat {
-    var id: String?
+    var id: String
     var name: String?
     var location: Int?
     var hidden: Bool

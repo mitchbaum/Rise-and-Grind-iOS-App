@@ -123,14 +123,14 @@ extension AnalyticsController {
         let deleteAction = UIContextualAction(style: isArchive ? .normal : .destructive, title: isArchive ? "Hide" : "Delete") {  (_, _, completionHandler) in
             let set = self.analyticsContents[indexPath.row]
             let name = self.exerciseName
-            let category = self.exerciseCategory
+            let categoryId = self.exerciseCategory.id
             let id = set.id
             guard let uid = Auth.auth().currentUser?.uid else { return }
             let deleteAction = UIAlertAction(title: isArchive ? "Hide From Chart" : "Delete Forever", style: .destructive) { action in
                 self.analyticsContents.remove(at: indexPath.row)
                 self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 if !isArchive {
-                    self.db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).collection("Analytics").document(id!).delete()
+                    self.db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Analytics").document(id!).delete()
                 }
                
                 self.populateChart()
