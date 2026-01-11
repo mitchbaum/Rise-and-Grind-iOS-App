@@ -24,7 +24,7 @@ extension NewExerciseController {
     
     func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
         if categories[row] == " " {
-            showError(title: "Error", message: "Please select a category!")
+            showError(title: "Error", message: "Please select a workout!")
         } else {
             categorySelectorTextField.text = categories[row]
             categorySelectorTextField.resignFirstResponder()

@@ -46,7 +46,7 @@ class ReorderController: UITableViewController {
         exercises = delegate?.exercises ?? []
         
         // creates title of files
-        navigationItem.title = "Custom Workout Order"
+        navigationItem.title = "Custom Exercise Order"
         navigationItem.largeTitleDisplayMode = .never
         
         // register fileCell wiht cellId

@@ -203,7 +203,7 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     // create text field for category entry
     let categorySelectorTextField: UITextField = {
         let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Select category",
+        textField.attributedPlaceholder = NSAttributedString(string: "Select Workout",
                                      attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
         textField.textColor = Utilities.loadAppearanceTheme(property: "text")
         textField.setLeftPaddingPoints(5)
@@ -219,6 +219,18 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     let categoryPicker: UIPickerView = {
         let pickerView = UIPickerView()
         return pickerView
+    }()
+    
+    var downIcon: UIImageView = {
+        let imageView = UIImageView(image: #imageLiteral(resourceName: "down-arrow-icon"))
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        // alters the squashed look to make the image appear normal in the view, fixes aspect ratio
+        imageView.contentMode = .scaleAspectFit
+        imageView.clipsToBounds = true
+        imageView.image = imageView.image?.withRenderingMode(.alwaysTemplate)
+        imageView.tintColor = Utilities.loadTheme()
+        return imageView
+        
     }()
     
     // create text field for notes entry
@@ -288,6 +300,12 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
         categorySelectorTextField.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
         categorySelectorTextField.topAnchor.constraint(equalTo: nameTextField.bottomAnchor).isActive = true
         categorySelectorTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
+        
+        header.addSubview(downIcon)
+        downIcon.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -12).isActive = true
+        downIcon.centerYAnchor.constraint(equalTo: categorySelectorTextField.centerYAnchor).isActive = true
+        downIcon.heightAnchor.constraint(equalToConstant: 15).isActive = true
+        downIcon.widthAnchor.constraint(equalToConstant: 15).isActive = true
         
         // add and position deductible textfield element to the right of the nameLabel
         header.addSubview(notesTextView)
