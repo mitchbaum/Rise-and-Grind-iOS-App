@@ -22,7 +22,7 @@ extension HomeController {
     }
     
     func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
-        UserDefaults.standard.setValue(nonHiddenCategories[row].name, forKey: "selectedCategoryId")
+        UserDefaults.standard.setValue(nonHiddenCategories[row].id, forKey: "selectedCategoryId")
         activeSegment = row
         workoutCategorySelectorTextField.text = nonHiddenCategories[row].name
         workoutCategorySelectorTextField.resignFirstResponder()

@@ -246,7 +246,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         if categories.count == 0 { return }
         if activeSegment >= 0 && activeSegment >= nonHiddenCategories.count { activeSegment = 0 }
         workoutCategorySelectorTextField.text = nonHiddenCategories[activeSegment].name
-        UserDefaults.standard.setValue(nonHiddenCategories[activeSegment].name, forKey: "selectedCategoryId")
+        UserDefaults.standard.setValue(nonHiddenCategories[activeSegment].id, forKey: "selectedCategoryId")
         let showHidden = userDefaults.object(forKey: "showHidden") as? Bool ?? true
         currCategory = nonHiddenCategories[activeSegment]
         self.exerciseCollectionRef = db.collection("Users").document(uid).collection("Category").document(currCategory.id).collection("Exercises")
