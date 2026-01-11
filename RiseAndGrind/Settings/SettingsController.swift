@@ -16,7 +16,6 @@ import JGProgressHUD
 @objc protocol SettingsControllerDelegate {
     func fetchExercises()
     func refreshTheme()
-    func checkForHelperAlerts()
     @objc func handleSignOut()
 }
 struct ExpirationTimer {
@@ -166,7 +165,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         UserDefaults.standard.setValue(helperAlerts, forKey: "helperAlerts")
         db.collection("Users").document(uid).updateData(["sort" : sort])
         db.collection("Users").document(uid).updateData(["exerciseDurationMs" : currExpirationMs])
-        dismiss(animated: true, completion: {self.delegate?.fetchExercises(); self.delegate?.refreshTheme();  self.delegate?.checkForHelperAlerts()})
+        dismiss(animated: true, completion: {self.delegate?.fetchExercises(); self.delegate?.refreshTheme()})
     }
     
     func previewTheme(color: UIColor) {

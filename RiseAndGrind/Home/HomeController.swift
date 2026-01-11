@@ -175,19 +175,15 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                     // workout not in history
                     barbuttonitems.append(saveHistoryButton)
                     self.navigationItem.leftBarButtonItems = barbuttonitems
-                    checkForHelperAlerts()
+                    let helperAlertsEnabled = UserDefaults.standard.object(forKey: "helperAlerts") as? String ?? "On"
+                    if helperAlertsEnabled == "On" {
+                        startTimer(interval: 5.0 * 1.0) // 5 minutes
+                    }
                 }
             }
         }
         
         return barbuttonitems
-    }
-    
-    func checkForHelperAlerts() {
-        let helperAlertsEnabled = UserDefaults.standard.object(forKey: "helperAlerts") as? String ?? "On"
-        if helperAlertsEnabled == "On" {
-            startTimer(interval: 5.0 * 60.0) // 5 minutes
-        }
     }
     
     func sortExercises() {
