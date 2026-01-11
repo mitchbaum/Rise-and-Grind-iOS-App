@@ -16,8 +16,8 @@ extension UIColor {
     
     static let green = UIColor(red: 74/255, green: 167/255, blue: 120/255, alpha: 1)
     static let purple = UIColor(red: 139/255, green: 92/255, blue: 246/255, alpha: 1)
-    static let pink = UIColor(red: 219/255, green: 39/255, blue: 119/255, alpha: 1)
-    static let orange = UIColor(red: 217/255, green: 119/255, blue: 6/255, alpha: 1)
+    static let pink = UIColor(red: 255/255, green: 105/255, blue: 180/255, alpha: 1)
+    static let yellow = UIColor(red: 218/255, green: 165/255, blue: 32/255, alpha: 1)
     static let offWhite = UIColor(red: 248/255, green: 248/255, blue: 248/255, alpha: 1)
     static let chartAxisGray = UIColor(red: 200/255, green: 200/255, blue: 200/255, alpha: 0.4)
     

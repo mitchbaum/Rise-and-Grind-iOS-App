@@ -148,8 +148,8 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
             Utilities.setThemeColor(color: UIColor.pink)
             appDelegate.updateGlobalNavigationBarAppearance(color: UIColor.pink)
         } else {
-            Utilities.setThemeColor(color: UIColor.orange)
-            appDelegate.updateGlobalNavigationBarAppearance(color: UIColor.orange)
+            Utilities.setThemeColor(color: UIColor.yellow)
+            appDelegate.updateGlobalNavigationBarAppearance(color: UIColor.yellow)
         }
         if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let sceneDelegate = scene.delegate as? SceneDelegate {
@@ -190,7 +190,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
             .foregroundColor: Utilities.loadAppearanceTheme(property: "text", optionalMode: mode)
         ]
         let textColor = Utilities.loadAppearanceTheme(property: "text", optionalMode: mode)
-        previewNavBarappearance(color: mode == "Dark" ? Utilities.loadAppearanceTheme(property: "secondary", optionalMode: mode) : currThemeColor ?? UIColor.gray)
+        previewNavBarappearance(color: mode == "Dark" ? Utilities.loadAppearanceTheme(property: "secondary", optionalMode: mode) : currThemeColor ?? UIColor.yellow)
         backgroundView.backgroundColor = Utilities.loadAppearanceTheme(property: "primary", optionalMode: mode)
         view.backgroundColor = Utilities.loadAppearanceTheme(property: "secondary", optionalMode: mode)
         messageLabel.textColor = textColor
@@ -450,7 +450,7 @@ class SettingsController: UIViewController, UIPickerViewDelegate, UIPickerViewDa
         case 3:
             previewTheme(color: UIColor.pink)
         case 4:
-            previewTheme(color: UIColor.orange)
+            previewTheme(color: UIColor.yellow)
         default:
             break
         }
