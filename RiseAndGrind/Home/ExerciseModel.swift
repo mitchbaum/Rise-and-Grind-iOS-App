@@ -9,6 +9,7 @@ import UIKit
 
 
 struct Exercise {
+    var id: String?
     var name: String?
     var category: String?
     var timeStamp: String?

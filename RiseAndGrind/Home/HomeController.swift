@@ -21,6 +21,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
 
     
     var categories = [Cat]()
+    var nonHiddenCategories: [Cat] = [Cat]()
     var currCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     var catCollectionReference: CollectionReference!
     var exerciseCollectionRef: CollectionReference!
@@ -140,11 +141,11 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
     
     func restorePrevCategorySelection() {
         print("restorePrevCategorySelection")
-        if let prevCat = UserDefaults.standard.string(forKey: "selectedCategory") {
-            let row = categories.firstIndex(where: {$0.name == prevCat}) ?? 0
+        if let prevCatId = UserDefaults.standard.string(forKey: "selectedCategoryId") {
+            let row = nonHiddenCategories.firstIndex(where: {$0.id == prevCatId}) ?? 0
             workoutCategoryPicker.selectRow(row, inComponent: 0, animated: false)
             activeSegment = row
-            workoutCategorySelectorTextField.text = categories[row].name
+            workoutCategorySelectorTextField.text = nonHiddenCategories[row].name
        }
     }
     
@@ -229,9 +230,8 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                     let hidden = data["hidden"] as? Bool ?? false
                     self.categories.append(Cat(id: id, name: name, location: location, hidden: hidden))
                 }
-                self.categories = self.categories.filter { !($0.hidden) }
                 self.categories.sort(by: {$0.location ?? -1 < $1.location ?? -1})
-    
+                nonHiddenCategories = self.categories.filter { !($0.hidden) }
               } catch {
                   debugPrint("Error fetching categories: \(error)")
                   throw error
@@ -248,11 +248,11 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         exercises = []
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if categories.count == 0 { return }
-        if activeSegment >= 0 && activeSegment >= categories.count { activeSegment = 0 }
-        workoutCategorySelectorTextField.text = categories[activeSegment].name
-        UserDefaults.standard.setValue(categories[activeSegment].name, forKey: "selectedCategory")
+        if activeSegment >= 0 && activeSegment >= nonHiddenCategories.count { activeSegment = 0 }
+        workoutCategorySelectorTextField.text = nonHiddenCategories[activeSegment].name
+        UserDefaults.standard.setValue(nonHiddenCategories[activeSegment].name, forKey: "selectedCategoryId")
         let showHidden = userDefaults.object(forKey: "showHidden") as? Bool ?? true
-        currCategory = categories[activeSegment]
+        currCategory = nonHiddenCategories[activeSegment]
         self.exerciseCollectionRef = db.collection("Users").document(uid).collection("Category").document(currCategory.id).collection("Exercises")
             if showHidden {
                 self.exerciseCollectionRef.getDocuments { (snapshot, error) in
@@ -292,14 +292,14 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
 
             let filtered = snapshot.documents.filter { doc in
                 let categoriesDicts = doc.data()["categories"] as? [[String: Any]] ?? []
-                return categoriesDicts.contains { $0["categoryId"] as? String == categories[activeSegment].id }
+                return categoriesDicts.contains { $0["categoryId"] as? String == nonHiddenCategories[activeSegment].id }
             }
 
             for document in filtered {
                 let data = document.data()
 
                 let id = data["id"] as? String
-                let exerciseName = data["exerciseName"] as? String
+                let exerciseId = data["exerciseId"] as? String
                 let originCategoryId = data["originCategoryId"] as? String
                 let categoriesDicts = data["categories"] as? [[String: Any]] ?? []
                 // Map dictionaries to LinkedInfo structs
@@ -309,13 +309,17 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                           let hidden = dict["hidden"] as? Bool else { return nil }
                     return LinkedInfo(categoryId: categoryId, location: location, hidden: hidden)
                 }
-                let exercise = LinkedExercise(id: id, exerciseName: exerciseName, originCategoryId: originCategoryId, categories: categories)
+                let exercise = LinkedExercise(id: id, exerciseId: exerciseId, originCategoryId: originCategoryId, categories: categories)
                 linked.append(exercise)
                 
             }
             
             for linkedExercise in linked {
-                let linkedExerciseSnapshot = db.collection("Users").document(uid).collection("Category").document(linkedExercise.originCategoryId ?? "").collection("Exercises").whereField("name", isEqualTo: linkedExercise.exerciseName ?? "")
+                let linkedExerciseSnapshot = db.collection("Users").document(uid).collection("Category").document(linkedExercise.originCategoryId ?? "").collection("Exercises")
+                    .whereFilter(Filter.orFilter([
+                        Filter.whereField("id", isEqualTo: linkedExercise.exerciseId ?? ""),
+                        Filter.whereField("name", isEqualTo: linkedExercise.exerciseId ?? ""),
+                    ]))
                 let isHidden = linkedExercise.categories.first(where: { $0.categoryId == currCategory.id })?.hidden ?? false
                 do {
                     let snapshot = try await linkedExerciseSnapshot.getDocuments()
@@ -345,8 +349,8 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         guard let uid = Auth.auth().currentUser?.uid else { throw URLError(.userAuthenticationRequired) }
         let currentDate = Utilities.timestampToFormattedDate(timeStamp: "\(Date().timeIntervalSince1970)", monthAbbrev: "MMMM")
         do {
-            guard activeSegment < categories.count else {
-                debugPrint("Error: activeSegment \(activeSegment) is out of range for categories count \(categories.count)")
+            guard activeSegment < nonHiddenCategories.count else {
+                debugPrint("Error: activeSegment \(activeSegment) is out of range for nonHiddenCategories count \(nonHiddenCategories.count)")
                 return false
             }
             
@@ -358,9 +362,9 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
           
             for document in querySnapshot.documents {
                 let data = document.data()
-                let category = data["category"] as? String ?? ""
+                let categoryId = data["category"] as? String ?? "" // is category id
                 
-                if category == categories[activeSegment].name {
+                if categoryId == nonHiddenCategories[activeSegment].id {
                     return true
                 }
             }
@@ -377,6 +381,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
         for document in snapshot.documents {
             let data = document.data()
             let name = data["name"] as? String ?? ""
+            let id = data["id"] as? String ?? name
             let category = data["category"] as? String ?? ""
             let timeStamp = data["timestamp"] as? String ?? ""
             let location = data["location"] as? Int ?? 0
@@ -384,18 +389,19 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             let reps = data["reps"] as? Array ?? []
             let note = data["note"] as? String ?? ""
             if (data["hidden"] == nil) {
-                db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(name).updateData(["hidden": false])
+                db.collection("Users").document(uid).collection("Category").document(category).collection("Exercises").document(id).updateData(["hidden": false])
             }
             let hidden = data["hidden"] as? Bool ?? false
             var newExercise: Exercise
             if linkedExercise != nil {
-                newExercise = Exercise(name: name, category: category, timeStamp: timeStamp, location: location, weight: weight, reps: reps, note: note, hidden: hidden, linkedExercise: linkedExercise)
+                newExercise = Exercise(id: id, name: name, category: category, timeStamp: timeStamp, location: location, weight: weight, reps: reps, note: note, hidden: hidden, linkedExercise: linkedExercise)
             } else {
-                newExercise = Exercise(name: name, category: category, timeStamp: timeStamp, location: location, weight: weight, reps: reps, note: note, hidden: hidden, linkedExercise: nil)
+                newExercise = Exercise(id: id, name: name, category: category, timeStamp: timeStamp, location: location, weight: weight, reps: reps, note: note, hidden: hidden, linkedExercise: nil)
             }
             self.exercises.append(newExercise)
         }
         self.sortExercises()
+        print("Exercises:", self.exercises)
     }
     
     @MainActor
@@ -530,7 +536,8 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             let recentsController = RecentsController()
             let navController = CustomNavigationController(rootViewController: recentsController)
             recentsController.delegate = self
-            recentsController.category = self.categories[self.activeSegment].name ?? ""
+            recentsController.allCategories = self.categories
+            recentsController.category = self.nonHiddenCategories[self.activeSegment].name ?? ""
             self.present(navController, animated: true, completion: nil)
         }
         //alert
@@ -572,7 +579,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             "id": id,
             "timestamp": "\(NSDate().timeIntervalSince1970)",
             "date": Utilities.timestampToFormattedDate(timeStamp: "\(Date().timeIntervalSince1970)", monthAbbrev: "MMMM"),
-            "category": categories[activeSegment].name ?? ""
+            "category": nonHiddenCategories[activeSegment].id
         ])
         if var leftBarButtonItems = navigationItem.leftBarButtonItems {
             leftBarButtonItems.removeLast()  // Remove the last item

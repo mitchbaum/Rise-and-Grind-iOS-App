@@ -10,7 +10,7 @@ import Foundation
 
 struct LinkedExercise {
     var id: String?
-    var exerciseName: String?
+    var exerciseId: String?
     var originCategoryId: String?
     var categories: [LinkedInfo]
 }

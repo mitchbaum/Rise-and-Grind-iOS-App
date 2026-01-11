@@ -25,7 +25,7 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
     var linkThisCategoryId: String = ""
     var originCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     var allCategories: [Cat] = []
-    var exerciseName: String?
+    var exerciseId: String = ""
     let impactFeedback = UIImpactFeedbackGenerator(style: .light)
 
     public var items: [LinkedInfo] = []
@@ -114,7 +114,7 @@ class LinkedExercisesController: UITableViewController, UIPickerViewDelegate, UI
                     .setData(["categories" : categoriesForFirestore,
                               "id": self.exerciseLinkDetails?.id ?? newId,
                               "originCategoryId": originCategory.id,
-                              "exerciseName": exerciseName ?? ""])
+                              "exerciseId": exerciseId])
                 
                 try await self.delegate?.fetchLinkedCategories()
                 try await self.fetchAvailableCategoriesToLink()

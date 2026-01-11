@@ -29,6 +29,7 @@ extension HomeController {
         }
         workoutController.originCategory = origin
         workoutController.allCategories = categories
+        workoutController.currExerciseId = exercise.id ?? ""
         workoutController.lastUpdatedTimestamp = exercise.timeStamp ?? ""
         let navController = CustomNavigationController(rootViewController: workoutController)
         present(navController, animated: true, completion: nil)
@@ -199,9 +200,8 @@ extension HomeController {
         let themeColor = Utilities.loadTheme()
         let exercise = self.exercises[indexPath.row]
         let category = exercise.category
-        let name = exercise.name
         var isHidden = exercise.hidden ?? true
-        var docRef = self.db.collection("Users").document(uid).collection("Category").document(category!).collection("Exercises").document(name!)
+        var docRef = self.db.collection("Users").document(uid).collection("Category").document(category!).collection("Exercises").document(exercise.id ?? "")
         var updatingLinkedExercise = false
         var categoriesForFirestore: Any = []
         if exercise.linkedExercise != nil {
@@ -252,7 +252,6 @@ extension HomeController {
         guard let uid = Auth.auth().currentUser?.uid else { return nil }
         let exercise = self.exercises[indexPath.row]
         let category = exercise.category
-        let name = exercise.name
         let isLinkedExercise = self.exercises[indexPath.row].linkedExercise != nil
 
         let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { (_, _, completionHandler) in
@@ -265,7 +264,7 @@ extension HomeController {
                         }
                     }
                 }
-                self.db.collection("Users").document(uid).collection("Category").document(category!).collection("Exercises").document(name!).delete { error in
+                self.db.collection("Users").document(uid).collection("Category").document(category!).collection("Exercises").document(exercise.id ?? "").delete { error in
                     if let error = error {
                         print("Error deleting exercise document: \(error)")
                     } else {

@@ -39,6 +39,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     var linkedCategories: [LinkedInfo] = []
     var linkedCategoriesChanged = false
 
+    var currExerciseId: String = ""
     // add loading HUD status for when fetching data from server
     let hud: JGProgressHUD = {
         let hud = JGProgressHUD(style: .light)
@@ -51,7 +52,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     override func viewDidLoad() {
         super.viewDidLoad()
         // Do any additional setup after loading the view.
-        
+        print("currExerciseId", currExerciseId)
         // creates title of files
         navigationItem.title = "Editing Exercise"
         navigationItem.largeTitleDisplayMode = .never
@@ -88,14 +89,14 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     func fetchLinkedCategories() async throws {
         linkedCategories = []
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        let documentRef = db.collection("Users").document(uid).collection("LinkedExercises").whereField("originCategoryId", isEqualTo: originCategory.id).whereField("exerciseName", isEqualTo: nameTextField.text!)
+        let documentRef = db.collection("Users").document(uid).collection("LinkedExercises").whereField("originCategoryId", isEqualTo: originCategory.id).whereField("exerciseId", isEqualTo: currExerciseId)
         do {
             let snapshot = try await documentRef.getDocuments()
             for document in snapshot.documents {
                 let data = document.data()
                 print(data)
                 let id = data["id"] as? String
-                let exerciseName = data["exerciseName"] as? String
+                let exerciseId = data["exerciseId"] as? String
                 let originCategoryId = data["originCategoryId"] as? String
                 let categoriesDicts = data["categories"] as? [[String: Any]] ?? []
                 // Map dictionaries to LinkedInfo structs
@@ -105,7 +106,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
                           let hidden = dict["hidden"] as? Bool else { return nil }
                     return LinkedInfo(categoryId: categoryId, location: location, hidden: hidden)
                 }
-                let exercise = LinkedExercise(id: id, exerciseName: exerciseName, originCategoryId: originCategoryId, categories: categories)
+                let exercise = LinkedExercise(id: id, exerciseId: exerciseId, originCategoryId: originCategoryId, categories: categories)
                 linkedExercisesController.exerciseLinkDetails = exercise
                 linkedCategories = categories
                 print("linkedCategories", linkedCategories)
@@ -135,7 +136,9 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     @objc private func handleSave() {
         print("saving exercise")
         impactFeedback.impactOccurred()
-        let name = nameTextField.text!
+        guard let name = nameTextField.text, !name.isEmpty else {
+            return showError(title: "Unable to save exercise", message: "Please fill in the name field.")
+        }
         let note = notesTextView.text == "Note" ? "" : notesTextView.text
         weight = []
         reps = []
@@ -144,8 +147,8 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         
         let db = Firestore.firestore()
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        let analyticsRef = db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(name).collection("Analytics").document()
-        let id = analyticsRef.documentID
+        let analyticsRef = db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(currExerciseId).collection("Analytics").document()
+        let analyticsId = analyticsRef.documentID
         for cell in setCell {
             if cell.weightTextField.text == "" {
                 weight.append("0")
@@ -159,17 +162,18 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
             }
             reps.append(cell.repsTextField.text ?? "-")
         }
-        db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(name).updateData(["name" : name,
+        db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(currExerciseId).updateData(["name" : name,
                                                                                                                                                    "category" : originCategory.id,
                                                                                                                                                    "timestamp" : "\(timestamp)",
                                                                                                                                                    "weight" : weight,
                                                                                                                                                    "reps" : reps,
-                                                                                                                                                   "note" : note as Any])
-        db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(name).collection("Analytics").document(id).setData([
+                                                                                                                                                   "note" : note as Any,
+                                                                                                                                                    "id": currExerciseId])
+        db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(currExerciseId).collection("Analytics").document(analyticsId).setData([
             "timestamp" : "\(timestamp)",
             "weight" : weight,
             "reps" : reps,
-            "id": id
+            "id": analyticsId
         ])
         
         
@@ -183,13 +187,12 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     
     
     func fetchSets() async throws {
-        let name = nameTextField.text
         var setCount = 0
         var repsList = [String]()
         var weightList = [String]()
         guard let uid = Auth.auth().currentUser?.uid else { return }
         do {
-            let snapshot = try await db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(name!).getDocument()
+            let snapshot = try await db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(currExerciseId).getDocument()
             if let data = snapshot.data() {
                 let reps = data["reps"] as? Array<String>
                 let weight = data["weight"] as? Array<String>
@@ -267,8 +270,8 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         let name = nameTextField.text!
         let note = notesTextView.text!
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        let ref = db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(name).collection("Archive").document()
-        let id = ref.documentID
+        let ref = db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(currExerciseId).collection("Archive").document()
+        let archiveId = ref.documentID
         weight = []
         reps = []
         let lastUpdated = Date(timeIntervalSince1970: Double(lastUpdatedTimestamp) ?? 0.0)
@@ -288,8 +291,8 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
             reps.append(cell.repsTextField.text ?? "-")
         }
         
-        db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(name).collection("Archive").document(id).setData(["name" : name,
-                                                                                                                                                                          "id" : id,
+        db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(currExerciseId).collection("Archive").document(archiveId).setData(["name" : name,
+                                                                                                                                                                          "id" : archiveId,
                                                                                                                                                                                    "category" : originCategory.id,
                                                                                                                                                                           "timestamp" :  formatter.string(from: lastUpdated),
                                                                                                                                                                           "weight" : weight,
@@ -303,7 +306,8 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         let archiveController = ArchiveController()
         archiveController.navigationItem.title = "\(nameTextField.text ?? "") Archive"
         archiveController.nameTextField.text = nameTextField.text
-        archiveController.categoryTextField.text = originCategory.name
+        archiveController.originCategory = originCategory
+        archiveController.currExerciseId = currExerciseId
         
         // push into new viewcontroller
         navigationController?.pushViewController(archiveController, animated: true)
@@ -314,7 +318,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         
         let analyticsController = AnalyticsController()
         analyticsController.navigationItem.title = "Analytics"
-        analyticsController.exerciseName = nameTextField.text ?? ""
+        analyticsController.exerciseId = currExerciseId
         analyticsController.exerciseCategory = originCategory
         analyticsController.name.text = nameTextField.text
         analyticsController.category.text = originCategory.name
@@ -327,7 +331,7 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         let navController = CustomNavigationController(rootViewController: linkedExercisesController)
         linkedExercisesController.items = Array(linkedCategories.dropFirst())
         linkedExercisesController.originCategory = originCategory
-        linkedExercisesController.exerciseName = nameTextField.text ?? ""
+        linkedExercisesController.exerciseId = currExerciseId
         linkedExercisesController.navigationItem.title = "Linked Workouts"
         linkedExercisesController.delegate = self
         linkedExercisesController.allCategories = allCategories
@@ -350,12 +354,12 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
         textField.attributedPlaceholder = NSAttributedString(string: "Title",
                                                              attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
         textField.textColor = Utilities.loadAppearanceTheme(property: "text")
+        textField.tintColor = Utilities.loadTheme()
         textField.translatesAutoresizingMaskIntoConstraints = false
         textField.setLeftPaddingPoints(5)
         textField.setRightPaddingPoints(5)
         textField.font = UIFont.boldSystemFont(ofSize: 18.0)
         textField.addLine(position: .bottom, color: Utilities.loadTheme(), width: 0.5)
-        textField.isUserInteractionEnabled = false
         return textField
     }()
 

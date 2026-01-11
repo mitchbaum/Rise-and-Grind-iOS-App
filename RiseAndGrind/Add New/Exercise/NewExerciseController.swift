@@ -111,22 +111,26 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
             return
         }
         let categoryId = categoryDoc.documentID
-        let analyticsRef = db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Analytics").document()
-        let id = analyticsRef.documentID
+
+        let exercisesRef = db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document()
+        let exerciseId = exercisesRef.documentID
+        try await db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(exerciseId).setData(["name" : name,
+                                                                                                                                                   "category" : categoryName,
+                                                                                                                                                   "location" : -1,
+                                                                                                                                                   "timestamp" : "\(timestamp)",
+                                                                                                                                                   "weight" : weight,
+                                                                                                                                                   "reps" : reps,
+                                                                                                                                                   "note" : note ?? "",
+                                                                                                                                                   "hidden": false,
+                                                                                                                                                   "id" : exerciseId])
         
-        try await db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).setData(["name" : name,
-                                                                                                     "category" : categoryName,
-                                                                                                     "location" : -1,
+        let analyticsRef = db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(exerciseId).collection("Analytics").document()
+        let analyticsId = analyticsRef.documentID
+        try await db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(exerciseId).collection("Analytics").document(analyticsId).setData([
                                                                                                      "timestamp" : "\(timestamp)",
                                                                                                      "weight" : weight,
                                                                                                      "reps" : reps,
-                                                                                                     "note" : note ?? "",
-                                                                                                     "hidden": false])
-        try await db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Analytics").document(id).setData([
-                                                                                                     "timestamp" : "\(timestamp)",
-                                                                                                     "weight" : weight,
-                                                                                                     "reps" : reps,
-                                                                                                     "id" : id
+                                                                                                     "id" : analyticsId
                                                                                                      ])
 
         

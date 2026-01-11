@@ -59,8 +59,8 @@ extension ArchiveController {
             repsArray.append(i as! String)
         }
         
-        var weightArrayLen = weightArray.count
-        var repsArrayLen = weightArray.count
+        let weightArrayLen = weightArray.count
+        let repsArrayLen = weightArray.count
         var weightRepString = ""
         if weightArrayLen != 0 && repsArrayLen != 0 {
             for i in 0...(weightArrayLen - 1) {
@@ -106,15 +106,13 @@ extension ArchiveController {
     override func tableView(_ tableView: UITableView, editActionsForRowAt indexPath: IndexPath) -> [UITableViewRowAction]? {
         let deleteAction = UITableViewRowAction(style: .destructive, title: "Delete") { (_, indexPath) in
             let set = self.contents[indexPath.row]
-            let name = self.nameTextField.text
-            let category = self.categoryTextField.text
             let id = set.id
             guard let uid = Auth.auth().currentUser?.uid else { return }
             let deleteAction = UIAlertAction(title: "Delete Forever", style: .destructive) { action in
                 self.contents.remove(at: indexPath.row)
                 self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 print("sets after delete = ", self.contents)
-                self.db.collection("Users").document(uid).collection("Category").document(category!).collection("Exercises").document(name!).collection("Archive").document(id!).delete()
+                self.db.collection("Users").document(uid).collection("Category").document(self.originCategory.id).collection("Exercises").document(self.currExerciseId).collection("Archive").document(id!).delete()
             }
             
             // alert

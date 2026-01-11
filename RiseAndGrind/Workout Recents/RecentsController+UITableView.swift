@@ -75,7 +75,7 @@ extension RecentsController {
             view.translatesAutoresizingMaskIntoConstraints = false
 
             // Configure the label
-            label.text = savedRecent.category
+            label.text = self.allCategories.first(where: { $0.id == savedRecent.category})?.name
             label.font = UIFont.systemFont(ofSize: 16)
             label.textColor = themeColor
             label.translatesAutoresizingMaskIntoConstraints = false

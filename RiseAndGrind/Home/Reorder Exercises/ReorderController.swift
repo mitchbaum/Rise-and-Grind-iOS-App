@@ -87,7 +87,7 @@ class ReorderController: UITableViewController {
                 db.collection("Users").document(uid).collection("LinkedExercises").document(exercise.linkedExercise?.id ?? "").updateData(["categories" : categoriesForFirestore])
                 dispatchGroup.leave()
             } else {
-                db.collection("Users").document(uid).collection("Category").document(currCategory.id).collection("Exercises").document(exercise.name ?? "").updateData(["location" : i]) { error in
+                db.collection("Users").document(uid).collection("Category").document(currCategory.id).collection("Exercises").document(exercise.id ?? "").updateData(["location" : i]) { error in
                     if let error = error {
                         print("Error updating document's order: \(error)")
                     } else {

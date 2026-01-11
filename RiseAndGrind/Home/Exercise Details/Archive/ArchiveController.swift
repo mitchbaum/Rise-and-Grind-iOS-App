@@ -19,6 +19,8 @@ class ArchiveController: UITableViewController {
     
     var contents = [Archive]()
     var categoryCollectionReference: CollectionReference!
+    var currExerciseId: String = ""
+    var originCategory: Cat = Cat(id: "", location: -1, hidden: false)
     
     let nameTextField: UITextField = {
         let textField = UITextField()
@@ -53,11 +55,9 @@ class ArchiveController: UITableViewController {
     // fetches the archive of exercises from Firebase database
     func fetchArchive() {
         contents = []
-        let name = nameTextField.text
-        let category = categoryTextField.text
         let db = Firestore.firestore()
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        db.collection("Users").document(uid).collection("Category").document(category!).collection("Exercises").document(name!).collection("Archive")
+        db.collection("Users").document(uid).collection("Category").document(originCategory.id).collection("Exercises").document(currExerciseId).collection("Archive")
             .getDocuments { (snapshot, error) in
             if let err = error {
                 debugPrint("Error fetching archive: \(err)")

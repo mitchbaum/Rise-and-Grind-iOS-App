@@ -17,7 +17,7 @@ class OptionsController: UIViewController {
     var delegate: OptionsControllerDelegate?
     let db = Firestore.firestore()
     
-    public var exerciseName: String = ""
+    public var exerciseId: String = ""
     public var exerciseCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     public var dataType: String = ""
     public var includeArchive: Bool = false
@@ -51,7 +51,7 @@ class OptionsController: UIViewController {
                .collection("Category")
                .document(exerciseCategory.id)
                .collection("Exercises")
-               .document(exerciseName)
+               .document(exerciseId)
         do {
             let snapshot = try await documentRef.getDocument()
             if let data = snapshot.data() {
@@ -85,7 +85,7 @@ class OptionsController: UIViewController {
         let value = mySwitch.isOn
         print("switch value changed \(value)")
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        db.collection("Users").document(uid).collection("Category").document(exerciseCategory.id).collection("Exercises").document(exerciseName).updateData(["chartIncludeArchive": value])
+        db.collection("Users").document(uid).collection("Category").document(exerciseCategory.id).collection("Exercises").document(exerciseId).updateData(["chartIncludeArchive": value])
         self.delegate?.applyOptions()
     }
     
@@ -102,7 +102,7 @@ class OptionsController: UIViewController {
                 value = "Weight"
         }
         
-        db.collection("Users").document(uid).collection("Category").document(exerciseCategory.id).collection("Exercises").document(exerciseName).updateData(["chartDataType": value])
+        db.collection("Users").document(uid).collection("Category").document(exerciseCategory.id).collection("Exercises").document(exerciseId).updateData(["chartDataType": value])
         self.delegate?.applyOptions()
         
     }

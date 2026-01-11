@@ -20,6 +20,7 @@ class RecentsController: UITableViewController, RecentSelectedControllerDelegate
     let db = Firestore.firestore()
     
     var recents = [Recent]()
+    var allCategories = [Cat]()
     
     public var category: String = ""
     

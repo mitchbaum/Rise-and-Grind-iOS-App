@@ -26,7 +26,7 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
     var chartDataTypeOptions: String = "Weight"
     var chartIncludeArchiveOption: Bool = false
     
-    public var exerciseName: String = ""
+    public var exerciseId: String = ""
     public var exerciseCategory: Cat = Cat(id: "", name: "", location: -1, hidden: false)
     
     
@@ -81,7 +81,7 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
                .collection("Category")
                .document(exerciseCategory.id)
                .collection("Exercises")
-               .document(exerciseName)
+               .document(exerciseId)
         do {
             let snapshot = try await documentRef.getDocument()
             if let data = snapshot.data() {
@@ -132,11 +132,10 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
     // fetches the analytics of exercises from Firebase database
     func fetchAnalytics() {
         analyticsContents = []
-        let name = exerciseName
         let categoryId = exerciseCategory.id
         let db = Firestore.firestore()
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Analytics")
+        db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(exerciseId).collection("Analytics")
             .getDocuments { (snapshot, error) in
             if let err = error {
                 debugPrint("Error fetching analytics: \(err)")
@@ -165,11 +164,10 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
     
     func fetchArchive() {
         archiveContents = []
-        let name = exerciseName
         let categoryId = exerciseCategory.id
         let db = Firestore.firestore()
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(name).collection("Archive")
+        db.collection("Users").document(uid).collection("Category").document(categoryId).collection("Exercises").document(exerciseId).collection("Archive")
             .getDocuments { (snapshot, error) in
             if let err = error {
                 debugPrint("Error fetching chart archive: \(err)")
@@ -204,7 +202,7 @@ class AnalyticsController: UIViewController, UITableViewDelegate, UITableViewDat
         let optionsController = OptionsController()
         let navController = CustomNavigationController(rootViewController: optionsController)
         optionsController.delegate = self
-        optionsController.exerciseName = exerciseName
+        optionsController.exerciseId = exerciseId
         optionsController.exerciseCategory = exerciseCategory
         // Configure sheet presentation
         if let sheet = navController.sheetPresentationController {
