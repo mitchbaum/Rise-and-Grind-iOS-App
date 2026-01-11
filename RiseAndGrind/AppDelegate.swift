@@ -34,7 +34,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // makes navigation bar light red color from the variable we made
         let appearanceMode = UserDefaults.standard.object(forKey: "appearanceTheme") as? String
         let colorTheme = appearanceMode == "Dark" ? UIColor.black : Utilities.loadTheme()
-        print(colorTheme)
         
         UINavigationBar.appearance().barTintColor = UIColor.lightBlue
         // makes text "cancel" button white color

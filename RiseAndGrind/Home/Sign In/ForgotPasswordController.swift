@@ -49,7 +49,6 @@ class ForgotPasswordController: UIViewController {
                     return self.showError(title: "Unable to Send Password Reset Email", message: "\(error.localizedDescription) Please double check your email address.")
                 } else {
                     self.hud.dismiss(animated: true)
-                    print("done")
                     let alert = UIAlertController(title: "Sent", message: "A password reset email has been sent to \(self.emailTextField.text!).", preferredStyle: UIAlertController.Style.alert)
                     alert.addAction(UIAlertAction(title: "Ok", style: UIAlertAction.Style.default, handler: { (UIAlertAction) in
                         self.dismiss(animated: true, completion: nil)

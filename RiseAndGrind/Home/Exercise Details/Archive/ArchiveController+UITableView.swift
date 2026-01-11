@@ -17,7 +17,6 @@ extension ArchiveController {
     // when user taps on row bring them into another view
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         // whenever user taps on a file cell, push over the information to the employee view controller
-        print("Selected a cell")
         tableView.deselectRow(at: indexPath, animated: true)
     }
     
@@ -44,8 +43,6 @@ extension ArchiveController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: ArchiveCell.identifier, for: indexPath) as! ArchiveCell
         let textColor = Utilities.loadAppearanceTheme(property: "text")
-//        let weight = sets[indexPath.row]
-//        cell.weightLabel.text = weight
         let weight = contents[indexPath.row].weight
         let reps = contents[indexPath.row].reps
         let note = contents[indexPath.row].note
@@ -83,8 +80,6 @@ extension ArchiveController {
             cell.formatLabel.text = "(KG x reps)"
         }
         cell.notes.text = note
-        
-        // appearance light/dark mode
         cell.weightXreps.textColor = textColor
         cell.notes.textColor = textColor
         cell.cardView.backgroundColor = Utilities.loadAppearanceTheme(property: "primaryCell")
@@ -111,7 +106,6 @@ extension ArchiveController {
             let deleteAction = UIAlertAction(title: "Delete Forever", style: .destructive) { action in
                 self.contents.remove(at: indexPath.row)
                 self.tableView.deleteRows(at: [indexPath], with: .automatic)
-                print("sets after delete = ", self.contents)
                 self.db.collection("Users").document(uid).collection("Category").document(self.originCategory.id).collection("Exercises").document(self.currExerciseId).collection("Archive").document(id!).delete()
             }
             

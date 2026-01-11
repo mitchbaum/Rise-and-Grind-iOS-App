@@ -51,20 +51,14 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Do any additional setup after loading the view.
-        print("currExerciseId", currExerciseId)
-        // creates title of files
         navigationItem.title = "Editing Exercise"
         navigationItem.largeTitleDisplayMode = .never
-        
-        // register fileCell wiht cellId
-        //tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cellId")
+                
         tableView.register(WeightRepsCell.self, forCellReuseIdentifier: WeightRepsCell.identifier)
         
         tableView.backgroundColor = Utilities.loadAppearanceTheme(property: "secondary")
         tableView.separatorColor =  Utilities.loadAppearanceTheme(property: "secondary")
         tableView.tableFooterView = UIView()
-        //        tableView.setEditing(true, animated: true)
         
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .plain, target: self, action: #selector(handleSave))
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(handleCancel))
@@ -94,7 +88,6 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
             let snapshot = try await documentRef.getDocuments()
             for document in snapshot.documents {
                 let data = document.data()
-                print(data)
                 let id = data["id"] as? String
                 let exerciseId = data["exerciseId"] as? String
                 let originCategoryId = data["originCategoryId"] as? String
@@ -109,7 +102,6 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
                 let exercise = LinkedExercise(id: id, exerciseId: exerciseId, originCategoryId: originCategoryId, categories: categories)
                 linkedExercisesController.exerciseLinkDetails = exercise
                 linkedCategories = categories
-                print("linkedCategories", linkedCategories)
             }
             // add category name to start of linkedCategories array
             linkedCategories.insert(LinkedInfo(categoryId: originCategory.id, location: 0, hidden: false), at: 0)
@@ -212,7 +204,6 @@ class WorkoutController: UITableViewController, LinkedExercisesControllerDelegat
 
             if setCount > 0 {
                 for i in 0...(setCount - 1) {
-                    print(i)
                     self.sets.append(Set(weight: weightList[i], reps: repsList[i]))
                 }
                 self.tableView.reloadData()

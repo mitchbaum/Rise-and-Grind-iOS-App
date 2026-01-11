@@ -165,7 +165,6 @@ class NewExerciseController: UITableViewController, UIPickerViewDelegate, UIPick
     
     
     func fetchCategories() {
-        print("fetchCategories() NewExerciseController")
         categoryStrings = []
         guard let uid = Auth.auth().currentUser?.uid else { return }
         db.collection("Users").document(uid).collection("Category").getDocuments { (snapshot, error) in

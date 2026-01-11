@@ -17,7 +17,6 @@ extension HomeController {
         // whenever user taps on a file cell, push over the information to the employee view controller
         impactFeedback.impactOccurred()
         let exercise = self.exercises[indexPath.row]
-        print("selecting exercise", exercise)
         let workoutController = WorkoutController()
         workoutController.delegate = self
         workoutController.nameTextField.text = exercise.name

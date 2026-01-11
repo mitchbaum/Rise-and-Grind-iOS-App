@@ -401,7 +401,6 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
             self.exercises.append(newExercise)
         }
         self.sortExercises()
-        print("Exercises:", self.exercises)
     }
     
     @MainActor
@@ -493,7 +492,6 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                self.tableView.refreshControl?.endRefreshing()
            }
         }
-        print("down here!")
     }
     
     // function that handles the reorder button in top right
@@ -661,9 +659,6 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
     
     private func setupUI() {
         let header = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: 50))
-        print("UIHeight: ", UIHeight)
-        
-
         let headerView = UILabel(frame: header.bounds)
         //headerView.backgroundColor = .lightBlue
         header.addSubview(headerView)

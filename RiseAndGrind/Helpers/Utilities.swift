@@ -269,7 +269,6 @@ class Utilities {
         
         if color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
             let components: [CGFloat] = [red, green, blue, alpha]
-            print(components)
             UserDefaults.standard.setValue(components, forKey: "theme")
         }
     }

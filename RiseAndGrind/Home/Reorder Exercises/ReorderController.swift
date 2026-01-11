@@ -90,10 +90,6 @@ class ReorderController: UITableViewController {
                 db.collection("Users").document(uid).collection("Category").document(currCategory.id).collection("Exercises").document(exercise.id ?? "").updateData(["location" : i]) { error in
                     if let error = error {
                         print("Error updating document's order: \(error)")
-                    } else {
-                        // Delete the row from the table view
-                        print("done reordering exercise.")
-                        print("index =", i)
                     }
                     dispatchGroup.leave()
                 }

@@ -13,8 +13,6 @@ extension NewExerciseController {
     
     // when user taps on row bring them into another view
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        // whenever user taps on a file cell, push over the information to the employee view controller
-        print("Selected a cell")
         tableView.deselectRow(at: indexPath, animated: true)
     }
     
@@ -60,12 +58,9 @@ extension NewExerciseController {
         let deleteAction = UITableViewRowAction(style: .destructive, title: "Delete") { (_, indexPath) in
             let set = self.sets[indexPath.row]
             // remove the file from the tableView
-            print("set being deleted is: ", set)
             self.sets.remove(at: indexPath.row)
             self.tableView.deleteRows(at: [indexPath], with: .automatic)
-            print("sets after delete = ", self.sets)
-
-            }
+        }
         // change color of delete button
         deleteAction.backgroundColor = UIColor.red
         
