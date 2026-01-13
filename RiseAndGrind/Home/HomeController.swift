@@ -177,7 +177,7 @@ class HomeController: UITableViewController, newCategoryControllerDelegate, Work
                     self.navigationItem.leftBarButtonItems = barbuttonitems
                     let helperAlertsEnabled = UserDefaults.standard.object(forKey: "helperAlerts") as? String ?? "On"
                     if helperAlertsEnabled == "On" {
-                        startTimer(interval: 5.0 * 1.0) // 5 minutes
+                        startTimer(interval: 5.0 * 60.0) // 5 minutes
                     }
                 }
             }

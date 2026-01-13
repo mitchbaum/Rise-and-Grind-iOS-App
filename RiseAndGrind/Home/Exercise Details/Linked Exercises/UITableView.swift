@@ -38,7 +38,7 @@ extension LinkedExercisesController {
         let label = UILabel()
 
         if items.count == 0 {
-            label.text = "\n\n\n\n\n No categories linked."
+            label.text = "\n\n\n\n\n No workouts linked."
             label.textColor = .white
         }
 
