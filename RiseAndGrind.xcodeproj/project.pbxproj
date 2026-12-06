@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		32DAAC34F7C200FDBB86B602 /* Pods_RiseAndGrindTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 15B1ABB3A82CBFDF6A94D69E /* Pods_RiseAndGrindTests.framework */; };
+		6C2234BBB4AF88BE925B510D /* Pods_RiseAndGrind.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0FC694E11B742D0AE0A7373B /* Pods_RiseAndGrind.framework */; };
 		6D8D1D76A9CC0CB580E81489 /* Pods_RiseAndGrind_RiseAndGrindUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 338A7C885F15AB7BECAC19EA /* Pods_RiseAndGrind_RiseAndGrindUITests.framework */; };
 		74953C9C2C33591100C51AB1 /* SetModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74953C9B2C33591100C51AB1 /* SetModel.swift */; };
 		74E343D32EF4E5300026389D /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 74E343D22EF4E5300026389D /* FirebaseAnalytics */; };
@@ -154,16 +155,22 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		7452FAC02D2617E900BE15C3 /* Workout Recents */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = "Workout Recents";
 			sourceTree = "<group>";
 		};
 		74E344282F084A640026389D /* Linked Exercises */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = "Linked Exercises";
 			sourceTree = "<group>";
 		};
 		74ECB0892CEBE9BB006F59DD /* Analytics */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Analytics;
 			sourceTree = "<group>";
 		};
@@ -183,6 +190,7 @@
 				74E343D52EF4E5300026389D /* FirebaseAuth in Frameworks */,
 				74E343E02EF4E6830026389D /* JGProgressHUD in Frameworks */,
 				74E343DB2EF4E5300026389D /* FirebaseFirestore in Frameworks */,
+				6C2234BBB4AF88BE925B510D /* Pods_RiseAndGrind.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -421,9 +429,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8045FF0F270A682700DD3393 /* Build configuration list for PBXNativeTarget "RiseAndGrind" */;
 			buildPhases = (
+				D560231CA7CBF64035D107B3 /* [CP] Check Pods Manifest.lock */,
 				8045FEDE270A682000DD3393 /* Sources */,
 				8045FEDF270A682000DD3393 /* Frameworks */,
 				8045FEE0270A682000DD3393 /* Resources */,
+				A4DC3BA104D0A98694EC2678 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -562,13 +572,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-RiseAndGrind-RiseAndGrindUITests/Pods-RiseAndGrind-RiseAndGrindUITests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-RiseAndGrind-RiseAndGrindUITests/Pods-RiseAndGrind-RiseAndGrindUITests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -591,6 +597,45 @@
 			);
 			outputPaths = (
 				"$(DERIVED_FILE_DIR)/Pods-RiseAndGrind-RiseAndGrindUITests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		A4DC3BA104D0A98694EC2678 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-RiseAndGrind/Pods-RiseAndGrind-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-RiseAndGrind/Pods-RiseAndGrind-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RiseAndGrind/Pods-RiseAndGrind-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		D560231CA7CBF64035D107B3 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-RiseAndGrind-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
